@@ -9,11 +9,11 @@ Kích thước mảng là tham số của RTL (\texttt{ARRAY\_ROWS}, \texttt{ARR
 Bộ điều khiển layer tự chia ô theo kích thước mảng và host đọc kích thước qua lệnh \texttt{INFO}, nên cùng một mã RTL và cùng chương trình host chạy được với nhiều cấu hình.
 Mục này so ba cấu hình:
 \begin{itemize}
-  \item $7\times7$: cấu hình chính, dùng ở các mục trước;
-  \item $6\times8$: cấu hình được đề xuất ở Mục~\ref{sec:bandwidth} vì $C_{out}=16,32,64$ chia hết cho $8$, và đã được mô hình dự báo trước khi tổng hợp;
+  \item $7\times7$: cấu hình chính, dùng ở các mục trước.
+  \item $6\times8$: cấu hình được đề xuất ở Mục~\ref{sec:bandwidth} vì $C_{out}=16,32,64$ chia hết cho $8$, và đã được mô hình dự báo trước khi tổng hợp.
   \item $3\times3$: mảng nhỏ nhất chạy được mọi layer, vì FC1 cần ba hàng PE (Mục~\ref{sec:anhxa}).
 \end{itemize}
-Ba bản dùng cùng mã RTL và chỉ khác hai tham số trên; bản $7\times7$ biên dịch ngày 21/11/2026, hai bản còn lại ngày 28/11/2026, đều bằng Quartus Prime Lite 18.1.
+Ba bản dùng cùng mã RTL, chỉ khác hai tham số trên, và đều được biên dịch bằng Quartus Prime Lite 18.1.
 
 \subsection{Bảng tổng hợp}
 Bảng~\ref{tab:somang} gom các số của ba cấu hình.
@@ -48,7 +48,7 @@ Số PE & 9 & 48 & 49 \\
 \smallskip
 \footnotesize $\eta$ tính theo công thức~\eqref{eq:eta} với $R\times C$ của từng cấu hình.
 Năng lượng $=$ công suất tổng $\times$ thời gian tính.
-Công suất bản $3\times3$ lấy từ Power Analyzer của lần biên dịch ngày 27/11/2026, có số Fitter và định thời trùng lần biên dịch ngày 28/11/2026.
+Công suất bản $3\times3$ lấy từ Power Analyzer của một lần biên dịch trước, có số Fitter và định thời trùng lần biên dịch dùng trong bảng.
 Nguồn: \texttt{docs/quartus/}, \texttt{docs/quartus/6x8/}, \texttt{docs/quartus/3x3/}.
 \end{table}
 
@@ -70,7 +70,7 @@ Hình~\ref{fig:somangchuky} cho số chu kỳ đo được của từng layer.
 
 \textbf{$6\times8$ so với $7\times7$.}
 Bản $6\times8$ cần ít hơn $5{,}5\,\%$ chu kỳ dù ít hơn một PE.
-Ở conv0--conv2, các layer có pool dùng $6$ hàng ở cả hai cấu hình, còn $8$ cột chia hết $C_{out}$ nên số ô giảm từ $180$, $150$, $150$ xuống $120$ mỗi layer; số chu kỳ giảm $19{,}6\,\%$, $8{,}0\,\%$ và $9{,}0\,\%$.
+Ở conv0--conv2, các layer có pool dùng $6$ hàng ở cả hai cấu hình, còn $8$ cột chia hết $C_{out}$ nên số ô giảm từ $180$, $150$, $150$ xuống $120$ mỗi layer, và số chu kỳ giảm $19{,}6\,\%$, $8{,}0\,\%$ và $9{,}0\,\%$.
 conv3 thì chậm hơn $3{,}3\,\%$: layer này không có pool nên bản $7\times7$ dùng đủ $7$ hàng, số ô chỉ giảm từ $70$ xuống $64$, trong khi mỗi ô phải nạp $8$ làn thay vì $7$ (thời gian nạp tỉ lệ với $\max(R_u,C_u)\cdot K$).
 
 \textbf{$3\times3$ so với $7\times7$.}
@@ -79,26 +79,29 @@ Bản $3\times3$ có ít hơn $5{,}4$ lần số PE nhưng chỉ chậm hơn $3{
 Mức lấp đầy kéo hiệu suất xuống dưới giới hạn đó: ở conv0--conv2 mảng chỉ dùng $2$ trong $3$ hàng (layer có pool cần số hàng chẵn), nên $\eta$ của conv1 và conv2 chỉ khoảng $15\,\%$.
 
 \subsection{Kiểm chứng mô hình chu kỳ và tính đúng}
-Số chu kỳ của bản $6\times8$ được mô hình dự báo là $346\,404$ (Bảng~\ref{tab:duBao}) trước khi bản này được tổng hợp; số đo là $347\,003$, lệch $0{,}17\,\%$.
+Số chu kỳ của bản $6\times8$ được mô hình dự báo là $346\,404$ (Bảng~\ref{tab:duBao}) trước khi bản này được tổng hợp, còn số đo là $347\,003$, lệch $0{,}17\,\%$.
 Ở cả ba cấu hình, mô hình thấp hơn số đo của conv0--conv3 đúng $69$, $69$, $133$ và $5$ chu kỳ, tức đúng phần ghi vùng đệm và đóng layer không được mô hình hoá (Mục~\ref{sec:bandwidth}).
 Như vậy công thức $\delta=20+R+2C_u+N_{\text{out}}$ đúng từng chu kỳ cho mọi ô của các layer tích chập ở $R=3$, $6$ và $7$, không chỉ ở cấu hình dùng để rút ra nó.
-Sai số còn lại nằm ở hai layer FC, nơi mô hình dùng hằng số khớp trên bản $7\times7$ (FC1 lệch $-2{,}5\,\%$ ở $3\times3$ và $-10{,}6\,\%$ ở $6\times8$); hai layer này chỉ chiếm dưới $1\,\%$ số chu kỳ nên tổng vẫn lệch dưới $0{,}2\,\%$.
+Sai số còn lại nằm ở hai layer FC, nơi mô hình dùng hằng số khớp trên bản $7\times7$ (FC1 lệch $-2{,}5\,\%$ ở $3\times3$ và $-10{,}6\,\%$ ở $6\times8$).
+Hai layer này chỉ chiếm dưới $1\,\%$ số chu kỳ nên tổng vẫn lệch dưới $0{,}2\,\%$.
 
 Về tính đúng, host chạy cả sáu layer của cùng một nhịp trên mỗi cấu hình và so với golden sau mỗi layer.
-Dữ liệu đọc về của cả sáu layer khớp từng byte với golden ở cả ba cấu hình; kết quả này kiểm lại được từ nhật ký byte UART bằng \texttt{scripts/raw\_log\_check.py}.
-Bản $3\times3$ còn được chạy trên $396$ nhịp đầu của bản ghi 208, và nhãn trùng mô hình int8 phần mềm ở cả $396$ nhịp.
-Cả hai bản chưa chạy lại $1\,306$ nhịp golden như bản $7\times7$ (Mục~\ref{sec:bitexact}); riêng bản $6\times8$ mới được kiểm trên một nhịp.
+Dữ liệu đọc về của cả sáu layer khớp từng byte với golden ở cả ba cấu hình, và kết quả này kiểm lại được từ nhật ký byte UART bằng \texttt{scripts/raw\_log\_check.py}.
+Bản $3\times3$ còn được chạy trên toàn bộ bản ghi 208 ($2\,946$ nhịp), và nhãn trùng mô hình int8 phần mềm ở cả $2\,946$ nhịp, giống bản $7\times7$ (Mục~\ref{sec:bitexact}).
+Cả hai bản chưa chạy lại $1\,306$ nhịp golden như bản $7\times7$ (Mục~\ref{sec:bitexact}), và bản $6\times8$ mới được kiểm trên một nhịp.
 
 \subsection{Đánh đổi}
 \begin{itemize}
   \item \textbf{$6\times8$ nhanh hơn một chút nhưng tốn hơn.} Bản này dùng nhiều hơn $1\,868$ LE ($87\,\%$ so với $83\,\%$) và công suất ước lượng cao hơn $8\,\%$, nên năng lượng mỗi nhịp gần như không đổi ($2{,}50$ so với $2{,}44$~mJ).
-  Một phần LE tăng thêm có thể do khối hậu xử lý có một đơn vị cho mỗi cột (\texttt{conv1d\_post\_process.v}), tăng từ $7$ lên $8$; báo cáo Fitter theo khối của bản $6\times8$ không được lưu nên chưa tách được.
-  Ước lượng LE thô trong \texttt{scripts/tile\_cycle\_model.py} ($14\,040$ LE cho phần ngoài mảng cộng $557$ LE mỗi PE, lấy từ báo cáo Fitter của bản $7\times7$) cho $40\,776$, thấp hơn thực tế $5{,}7\,\%$; với $3\times3$ ước lượng này cho $19\,053$, cao hơn thực tế $2{,}0\,\%$.
+  Một phần LE tăng thêm có thể do khối hậu xử lý có một đơn vị cho mỗi cột (\texttt{conv1d\_post\_process.v}), tăng từ $7$ lên $8$, nhưng báo cáo Fitter theo khối của bản $6\times8$ không được lưu nên chưa tách được.
+  Ước lượng LE thô trong \texttt{scripts/tile\_cycle\_model.py} ($14\,040$ LE cho phần ngoài mảng cộng $557$ LE mỗi PE, lấy từ báo cáo Fitter của bản $7\times7$) cho $40\,776$, thấp hơn thực tế $5{,}7\,\%$, còn với $3\times3$ ước lượng này cho $19\,053$, cao hơn thực tế $2{,}0\,\%$.
   \item \textbf{Độ dư định thời.} Bản $6\times8$ và $3\times3$ còn dư setup gần $2$~ns, trong khi bản $7\times7$ chỉ còn $+0{,}082$~ns.
   Độ dư phụ thuộc kết quả đặt và đi dây của từng lần biên dịch, nên chênh lệch giữa $6\times8$ và $7\times7$ không được quy cho kích thước mảng.
   \item \textbf{$3\times3$ tiết kiệm tài nguyên nhưng tốn năng lượng hơn.} Bản này chỉ dùng $45\,\%$ số LE và $63\,\%$ công suất ước lượng của bản $7\times7$, nhưng tính lâu gấp $3$ lần nên năng lượng mỗi nhịp gấp $1{,}9$ lần.
-  Khi chạy bản ghi 208 kèm cửa sổ hiển thị trực tiếp, với cùng chương trình host và cùng chế độ nạp mô hình một lần như Mục~\ref{sec:hieunang}, bản $3\times3$ mất trung bình $0{,}30$~s mỗi nhịp trên $396$ nhịp, so với $0{,}20$~s của bản $7\times7$ trên $2\,946$ nhịp.
+  Khi chạy bản ghi 208 kèm cửa sổ hiển thị trực tiếp, với cùng chương trình host và cùng chế độ nạp mô hình một lần như Mục~\ref{sec:hieunang}, bản $3\times3$ mất trung bình $0{,}30$~s mỗi nhịp, so với $0{,}20$~s của bản $7\times7$, đều tính trên cả $2\,946$ nhịp.
   Cả hai vẫn ngắn hơn khoảng RR trung bình $0{,}61$~s của bản ghi này.
-  Chênh lệch $0{,}10$~s lớn hơn nhiều so với $14{,}6$~ms tính toán thêm, nên phần lớn chênh lệch nằm ngoài mảng PE; nguyên nhân chưa được tách và chưa đo lại ở chế độ không hiển thị.
-  \item \textbf{Chỗ trống trên chip.} Bản $3\times3$ còn khoảng $31\,000$ LE, đủ để thử các cải tiến bộ nạp ở Mục~\ref{sec:bandwidth}; theo mô hình, $3\times3$ với đọc rộng $\times4$ và nạp chồng tính cần $372\,158$ chu kỳ, gần bằng bản $7\times7$ hiện tại (dự báo, chưa có RTL).
+  Chênh lệch $0{,}10$~s lớn hơn nhiều so với $14{,}6$~ms tính toán thêm, nên phần lớn chênh lệch nằm ngoài mảng PE.
+  Nguyên nhân chưa được tách và chưa đo lại ở chế độ không hiển thị.
+  \item \textbf{Chỗ trống trên chip.} Bản $3\times3$ còn khoảng $31\,000$ LE, đủ để thử các cải tiến bộ nạp ở Mục~\ref{sec:bandwidth}.
+  Theo mô hình, $3\times3$ với đọc rộng $\times4$ và nạp chồng tính cần $372\,158$ chu kỳ, gần bằng bản $7\times7$ hiện tại (dự báo, chưa có RTL).
 \end{itemize}

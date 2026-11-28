@@ -1,8 +1,13 @@
 % Muc 1.6  --  phu trach: xem report/PHANCONG.md
 \section{Bố cục báo cáo}\label{sec:bocuc}
-\begin{goiy}
-  Một đoạn ngắn mô tả nội dung từng chương: Chương~\ref{ch:cosolt} cơ sở và công trình liên quan;
-  Chương~\ref{ch:hethong} hệ thống đề xuất; Chương~\ref{ch:cnn} mô hình CNN và pipeline phần mềm;
-  Chương~\ref{ch:uart} giao thức Host--Accelerator; Chương~\ref{ch:phancung} thiết kế phần cứng;
-  Chương~\ref{ch:thucnghiem} thực nghiệm và đánh giá; Chương~\ref{ch:ketluan} kết luận.
-\end{goiy}
+Phần còn lại của báo cáo gồm bảy chương và sáu phụ lục.
+\begin{itemize}
+  \item Chương~\ref{ch:cosolt} trình bày cơ sở về tín hiệu ECG, tiền xử lý, mạng CNN một chiều, bộ tăng tốc dạng mảng systolic và các công trình liên quan.
+  \item Chương~\ref{ch:hethong} mô tả kiến trúc tổng thể của hệ thống và cách chia việc giữa host và bộ tăng tốc.
+  \item Chương~\ref{ch:cnn} trình bày mô hình CNN, quá trình huấn luyện, lượng tử hoá int8 và chuỗi xử lý phần mềm.
+  \item Chương~\ref{ch:uart} đặc tả giao thức giao tiếp giữa host và bộ tăng tốc qua UART.
+  \item Chương~\ref{ch:phancung} trình bày thiết kế phần cứng của bộ tăng tốc, cách ánh xạ mạng lên mảng PE và phân tích hiệu suất sử dụng PE.
+  \item Chương~\ref{ch:thucnghiem} trình bày kết quả thực nghiệm về độ chính xác, kiểm chứng khớp từng bit, tài nguyên, hiệu năng, so sánh các kích thước mảng và bàn luận.
+  \item Chương~\ref{ch:ketluan} tóm tắt kết quả, hạn chế và hướng phát triển.
+\end{itemize}
+Các phụ lục liệt kê bộ lệnh UART, tham số lượng tử hoá, báo cáo tài nguyên chi tiết, kết quả chi tiết trên DS2, hướng dẫn tái lập kết quả và bảng tổng hợp công thức.

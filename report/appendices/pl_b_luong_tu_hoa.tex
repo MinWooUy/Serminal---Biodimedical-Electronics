@@ -5,7 +5,8 @@
 \section*{B.1 Số mũ lượng tử}
 
 Bảng~\ref{tab:plb-mu} liệt kê số mũ của mô hình CNN Lite đã đóng băng.
-Giá trị nguyên $q$ với số mũ $e$ biểu diễn $q\cdot2^{-e}$; $a_{in}$, $a_{out}$ là số mũ kích hoạt vào và ra, $k_c$ là số mũ trọng số theo kênh, $s=k_c+a_{in}-a_{out}$ là lượng dịch khi lượng tử lại theo phương trình~\eqref{eq:ch4-requant}.
+Giá trị nguyên $q$ với số mũ $e$ biểu diễn $q\cdot2^{-e}$.
+Trong đó $a_{in}$, $a_{out}$ là số mũ kích hoạt vào và ra, $k_c$ là số mũ trọng số theo kênh, $s=k_c+a_{in}-a_{out}$ là lượng dịch khi lượng tử lại theo phương trình~\eqref{eq:ch4-requant}.
 
 \begin{table}[htbp]
   \centering
@@ -31,7 +32,8 @@ Lớp FC2 dùng chung số mũ trọng số 7 và giữ đầu ra ở dạng log
 
 \section*{B.2 Bố cục bộ nhớ trên bộ tăng tốc}
 
-Khi nạp mô hình một lần, toàn bộ trọng số và bias được ghi lên chip trước nhịp đầu tiên; mỗi lớp đọc tham số của mình theo địa chỉ gốc trong lệnh cấu hình.
+Khi nạp mô hình một lần, toàn bộ trọng số và bias được ghi lên chip trước nhịp đầu tiên.
+Mỗi lớp đọc tham số của mình theo địa chỉ gốc trong lệnh cấu hình.
 Trọng số được lưu trong hai bank 16\,384 byte: khối 4 chiếm riêng bank B, các lớp còn lại dùng chung bank A.
 Bias của sáu lớp nằm liên tiếp trong bộ nhớ bias 256 phần tử.
 
@@ -56,7 +58,8 @@ Bias của sáu lớp nằm liên tiếp trong bộ nhớ bias 256 phần tử.
 
 \section*{B.3 Hằng số của khối tiền xử lý}
 
-Bảng~\ref{tab:plb-loc} liệt kê hệ số của hai khâu bậc hai trong bộ lọc 0{,}5--40\,Hz ở dạng số nguyên, bằng hệ số thực nhân $2^{20}$ rồi làm tròn; hệ số $a_0$ của cả hai khâu bằng $2^{20}$.
+Bảng~\ref{tab:plb-loc} liệt kê hệ số của hai khâu bậc hai trong bộ lọc 0{,}5--40\,Hz ở dạng số nguyên, bằng hệ số thực nhân $2^{20}$ rồi làm tròn.
+Hệ số $a_0$ của cả hai khâu bằng $2^{20}$.
 Bảng~\ref{tab:plb-pt} liệt kê các hằng số của bộ phát hiện Pan--Tompkins ở 360\,Hz cùng giá trị tương ứng của bản gốc ở 200\,Hz.
 
 \begin{table}[htbp]

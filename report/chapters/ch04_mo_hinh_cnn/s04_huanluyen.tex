@@ -32,7 +32,8 @@ Mô hình được tối ưu bằng AdamW~\cite{loshchilov2019decoupled} với t
 DS1 chỉ có 944 nhịp S, tập trung ở một số ít bệnh nhân, nên mô hình khó học được sự đa dạng của lớp này.
 Đề tài bổ sung vào tập huấn luyện các nhịp S, V, F và một phần tư số nhịp N từ cơ sở dữ liệu MIT-BIH Supraventricular Arrhythmia (SVDB)~\cite{greenwald1990improved}, vốn được xây dựng riêng cho loạn nhịp trên thất.
 Tín hiệu SVDB được đưa về cùng tần số lấy mẫu và đi qua đúng khối tiền xử lý và trích xuất đặc trưng của Mục~\ref{sec:tienxuly} và Mục~\ref{sec:dactrung}.
-Dữ liệu bổ sung chỉ dùng để huấn luyện; mọi phép đánh giá vẫn chỉ thực hiện trên MIT-BIH, nên kết quả vẫn so sánh được với các công trình khác.
+Dữ liệu bổ sung chỉ dùng để huấn luyện.
+Mọi phép đánh giá vẫn chỉ thực hiện trên MIT-BIH, nên kết quả vẫn so sánh được với các công trình khác.
 
 \subsection{Quy trình lựa chọn cấu hình}
 
@@ -43,10 +44,10 @@ Hình~\ref{fig:ch4-chon} và Bảng~\ref{tab:ch4-ablation} tổng hợp các bư
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\textwidth]{ch04_mo_hinh_cnn/chon_cauhinh.pdf}
-  \caption{Macro-F1 kiểm định chéo trên DS1 qua các bước lựa chọn cấu hình CNN Lite; thanh lỗi là độ lệch chuẩn qua ba seed, viền đen là cấu hình cuối cùng.}\label{fig:ch4-chon}
+  \caption{Macro-F1 kiểm định chéo trên DS1 qua các bước lựa chọn cấu hình CNN Lite. Thanh lỗi là độ lệch chuẩn qua ba seed, viền đen là cấu hình cuối cùng.}\label{fig:ch4-chon}
 
   \vspace{1.5em}
-  \captionof{table}{Kết quả kiểm định chéo trên DS1 của các cấu hình CNN Lite đã thử; mỗi dòng so với cấu hình được nhận gần nhất phía trên.}\label{tab:ch4-ablation}
+  \captionof{table}{Kết quả kiểm định chéo trên DS1 của các cấu hình CNN Lite đã thử. Mỗi dòng so với cấu hình được nhận gần nhất phía trên.}\label{tab:ch4-ablation}
   \small\setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}llccccrl@{}}
     \toprule
@@ -67,10 +68,10 @@ Hình~\ref{fig:ch4-chon} và Bảng~\ref{tab:ch4-ablation} tổng hợp các bư
 
 Kết quả từng bước cho thấy những điểm sau:
 \begin{itemize}
-  \item Dừng sớm theo hàm mất mát trên dữ liệu kiểm tra nội bộ cho kết quả kém ổn định giữa các seed; cố định số epoch cho kết quả tốt hơn và dễ tái lập hơn (A1).
+  \item Dừng sớm theo hàm mất mát trên dữ liệu kiểm tra nội bộ cho kết quả kém ổn định giữa các seed, trong khi cố định số epoch cho kết quả tốt hơn và dễ tái lập hơn (A1).
   \item Focal loss có tác động lớn nhất, nâng macro-F1 thêm 0{,}036 và tăng gấp đôi độ chính xác dương SVEB (A2).
   Với CNN Full, focal loss không giúp ích, cho thấy lợi ích của nó gắn với dung lượng nhỏ của CNN Lite.
-  \item Tăng cường dữ liệu (A3) và hai đặc trưng RR mở rộng (A4) không qua quy tắc chấp nhận; macro-F1 trung bình còn giảm từ 0{,}491 xuống 0{,}483 và 0{,}481.
+  \item Tăng cường dữ liệu (A3) và hai đặc trưng RR mở rộng (A4) không qua quy tắc chấp nhận, và macro-F1 trung bình còn giảm từ 0{,}491 xuống 0{,}483 và 0{,}481.
   Thông tin của hai đặc trưng RR mới phần lớn đã nằm trong bốn đặc trưng sẵn có.
   \item Dữ liệu SVDB (A5) nâng macro-F1 thêm 0{,}018 và giảm độ lệch chuẩn giữa các seed hơn hai lần.
   Độ nhạy SVEB tăng từ 0{,}26 lên 0{,}43 và số nhịp N bị nhầm thành F giảm từ khoảng 3\,700 xuống khoảng 500, đổi lại độ chính xác dương SVEB giảm từ 0{,}38 xuống 0{,}28 do mô hình báo S nhiều hơn.
@@ -79,10 +80,12 @@ Kết quả từng bước cho thấy những điểm sau:
 
 \subsection{Mô hình cuối cùng}
 
-CNN Full được chọn theo cùng quy trình, đạt macro-F1 tốt nhất 0{,}507 với entropy chéo có trọng số sau 8 epoch; với mạng này, cả focal loss, tăng cường dữ liệu và dữ liệu SVDB đều không qua được quy tắc chấp nhận.
+CNN Full được chọn theo cùng quy trình, đạt macro-F1 tốt nhất 0{,}507 với entropy chéo có trọng số sau 8 epoch.
+Với mạng này, cả focal loss, tăng cường dữ liệu và dữ liệu SVDB đều không qua được quy tắc chấp nhận.
 CNN Lite được chọn để triển khai vì đạt macro-F1 tương đương, 0{,}509 so với 0{,}507, trong khi có ít tham số hơn khoảng 28 lần và độ lệch chuẩn giữa các seed nhỏ hơn ba lần.
 Cấu hình cuối của CNN Lite gồm focal loss, trọng số căn bậc hai nghịch đảo và dữ liệu SVDB, huấn luyện trong 3 epoch.
 
-Cấu hình được chọn dựa trên chính kết quả kiểm định chéo, nên các giá trị trong Bảng~\ref{tab:ch4-ablation} có phần lạc quan; đánh giá khách quan được thực hiện trên DS2 ở Mục~\ref{sec:dochinhxac}.
-Mô hình cuối được huấn luyện lại trên toàn bộ DS1 cùng dữ liệu SVDB rồi đóng băng ngày 15/10/2026.
+Cấu hình được chọn dựa trên chính kết quả kiểm định chéo, nên các giá trị trong Bảng~\ref{tab:ch4-ablation} có phần lạc quan.
+Đánh giá khách quan được thực hiện trên DS2 ở Mục~\ref{sec:dochinhxac}.
+Mô hình cuối được huấn luyện lại trên toàn bộ DS1 cùng dữ liệu SVDB rồi đóng băng.
 Từ thời điểm này, mọi bước phía sau, từ lượng tử hoá đến phần cứng, đều dùng đúng một bộ trọng số này.

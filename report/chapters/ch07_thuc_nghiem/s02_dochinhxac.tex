@@ -7,7 +7,7 @@ Với dung sai $\pm75$~ms hai giá trị là $99{,}692\,\%$ và $99{,}622\,\%$.
 
 \subsection{Phân loại nhịp trên DS2}
 Bảng~\ref{tab:ds2} so sánh ba cách tính của mô hình.
-\emph{Full float} là mạng đầy đủ tính bằng số thực; \emph{Lite float} là mạng rút gọn tính bằng số thực; \emph{Lite int8} là đường xử lý số nguyên hoàn toàn, cũng chính là golden mà phần cứng phải khớp.
+\emph{Full float} là mạng đầy đủ tính bằng số thực, \emph{Lite float} là mạng rút gọn tính bằng số thực, còn \emph{Lite int8} là đường xử lý số nguyên hoàn toàn, cũng chính là golden mà phần cứng phải khớp.
 Ở chế độ \emph{theo chú thích}, vị trí nhịp lấy từ chú thích của bộ dữ liệu.
 Ở chế độ \emph{đầu--cuối}, vị trí do bộ phát hiện đưa ra, tính riêng các nhịp khớp được với chú thích (\emph{khớp}) hoặc tính cả nhịp sót và báo thừa (\emph{toàn bộ}).
 
@@ -46,7 +46,8 @@ F & 335 & 2 & 51 & 0 & 388 & 0{,}0 \\ \bottomrule
 \textbf{Ảnh hưởng của lượng tử hoá.}
 Trên DS2, chuyển từ Lite float sang Lite int8 làm macro-F1 bốn lớp giảm từ $0{,}606$ xuống $0{,}603$, tức khoảng $0{,}003$.
 Trên đánh giá chéo của DS1 (dự đoán ngoài fold, Out-Of-Fold, OOF), đường số nguyên đạt $0{,}5096$ so với $0{,}5089$ của bản số thực, chênh $0{,}0007$.
-Mức chênh trên DS1 nhỏ hơn nhiều ngưỡng cho phép $0{,}02$ đặt ra trước cho bước này; cả hai số đều cho thấy lượng tử hoá int8 gần như không làm giảm chất lượng.
+Mức chênh trên DS1 nhỏ hơn nhiều ngưỡng cho phép $0{,}02$ đặt ra trước cho bước này.
+Cả hai số đều cho thấy lượng tử hoá int8 gần như không làm giảm chất lượng.
 
 \textbf{Lite so với Full.}
 Lite float cho kết quả cao hơn Full float trên DS2, rõ nhất ở độ nhạy SVEB ($70{,}7\,\%$ so với $31{,}9\,\%$) và độ chính xác dương VEB ($93{,}8\,\%$ so với $69{,}7\,\%$).

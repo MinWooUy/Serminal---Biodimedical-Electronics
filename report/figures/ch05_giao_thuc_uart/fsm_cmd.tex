@@ -1,0 +1,53 @@
+% Hinh fig:ch5-fsm (Chuong 5): may trang thai cua rtl/cnn1d/top/layer_cmd_controller.v, ve bang TikZ theo dung RTL.
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.8mm]},
+  st/.style={draw, thick, rounded corners=3pt, font=\scriptsize\ttfamily, minimum height=6mm, minimum width=21mm, fill=white},
+  key/.style={st, fill=blue!6, draw=blue!50!black},
+  cmd/.style={font=\tiny\ttfamily, fill=white, inner sep=1pt},
+  note/.style={font=\tiny, inner sep=1pt}]
+  \node[key] (idle) at (0,0) {IDLE};
+  % Cot xu ly
+  \node[st] (wr) at (4.0, 3.75) {WRITE};
+  \node[st] (wb) at (4.0, 2.50) {WRITE\_BIAS};
+  \node[st] (sw) at (4.0, 1.25) {SWAP};
+  \node[st] (rs) at (4.0, 0.00) {RUN\_START};
+  \node[st] (rw) at (7.0, 0.00) {RUN\_WAIT};
+  \node[st] (rg) at (4.0,-1.25) {RD\_GAP};
+  \node[st] (fi) at (4.0,-2.50) {RD\_FMAP\_ISSUE};
+  \node[st] (fw) at (7.0,-2.50) {RD\_FMAP\_WAIT};
+  % Cot tra loi
+  \node[key] (send) at (10.9, 0.6) {SEND};
+  \node[st]  (tl)   at (10.9,-0.7) {TX\_LAUNCH};
+  \node[st]  (tw)   at (10.9,-2.0) {TX\_WAIT};
+  % IDLE -> trang thai xu ly (theo ma lenh)
+  \draw[->] (idle.north) |- node[cmd, pos=0.78]{WRITE\_X/W/SHIFT} (wr.west);
+  \draw[->] (idle.north) |- node[cmd, pos=0.78]{WRITE\_BIAS} (wb.west);
+  \draw[->] (idle.north) |- node[cmd, pos=0.78]{SWAP} (sw.west);
+  \draw[->] (idle.east) -- node[cmd]{RUN} (rs.west);
+  \draw[->] (idle.south) |- node[cmd, pos=0.78]{READ\_GAP} (rg.west);
+  \draw[->] (idle.south) |- node[cmd, pos=0.78]{READ\_FMAP} (fi.west);
+  % Vong lap trong trang thai
+  \draw[->] (wr.north) ++(-3mm,0) arc[start angle=180, end angle=0, radius=3mm] node[note, anchor=south west, xshift=1mm]{từng byte};
+  \draw[->] (wb.north) ++(-3mm,0) arc[start angle=180, end angle=0, radius=3mm] node[note, anchor=south west, xshift=1mm]{$4$ byte mỗi lần};
+  \draw[->] (rg.north) ++(-3mm,0) arc[start angle=180, end angle=0, radius=3mm] node[note, anchor=south west, xshift=1mm]{từng kênh GAP};
+  \draw[->] (rw.north) ++(-3mm,0) arc[start angle=180, end angle=0, radius=3mm] node[note, anchor=south west, xshift=1mm]{chờ layer xong};
+  \draw[->] (rs) -- (rw);
+  \draw[->] ([yshift=1mm]fi.east) -- ([yshift=1mm]fw.west);
+  \draw[->] ([yshift=-1mm]fw.west) -- node[note, below]{còn byte} ([yshift=-1mm]fi.east);
+  % Moi nhanh ve SEND qua mot thanh gom
+  \coordinate (bt) at (9.0, 3.75);
+  \coordinate (bb) at (9.0,-2.50);
+  \draw (wr.east) -- (wr.east -| bt);
+  \draw (wb.east) -- (wb.east -| bt);
+  \draw (sw.east) -- (sw.east -| bt);
+  \draw (rw.east) -- node[cmd, above]{RESULT} (rw.east -| bt);
+  \draw (rg.east) -- (rg.east -| bt);
+  \draw (fw.east) -- node[note, above]{đủ byte} (fw.east -| bt);
+  \draw[thick] (bt) -- (bb);
+  \draw[->, thick] (send.west -| bt) -- (send.west);
+  \draw[->] (idle.north) ++(-4mm,0) -- ++(0,4.85) -| node[cmd, pos=0.25, above]{CONFIG, INFO, lỗi (NACK): hoàn tất ngay} (send.north);
+  % Chuoi phat tra loi
+  \draw[->] (send) -- node[note, right]{bộ phát rảnh} (tl);
+  \draw[->] (tl) -- (tw);
+  \draw[->] (tw.south) -- ++(0,-1.15) -| node[note, pos=0.25, below]{phát xong khung trả lời} ([xshift=-4mm]idle.south);
+\end{tikzpicture}

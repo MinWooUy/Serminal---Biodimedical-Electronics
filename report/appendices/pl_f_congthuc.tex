@@ -1,0 +1,78 @@
+% Phu luc F  --  phu trach: Ca nhom
+% Tong hop moi cong thuc dung trong du an; cot cuoi tro toi noi cong thuc duoc dinh nghia va giai thich.
+\chapter{Bảng tổng hợp công thức}\label{pl:congthuc}
+Phụ lục này gom các công thức dùng trong dự án, xếp theo đường đi của dữ liệu: tiền xử lý, mô hình, đánh giá, phần cứng, thời gian và giao tiếp.
+Cột cuối chỉ nơi công thức được định nghĩa và giải thích.
+Ký hiệu $\gg$ và $\ll$ là phép dịch phải và dịch trái số học, $\lfloor\cdot\rceil$ là làm tròn về số nguyên gần nhất, $\mathrm{clamp}(x,a,b)$ là kẹp $x$ vào đoạn $[a,b]$.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}p{0.11\textwidth}@{}}
+\caption{Các công thức dùng trong dự án.}\label{tab:congthuc}\\
+\toprule
+Công thức & Ý nghĩa & Nơi dùng \\ \midrule
+\endfirsthead
+\toprule
+Công thức & Ý nghĩa & Nơi dùng \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+
+\multicolumn{3}{@{}l}{\textbf{F.1 Tín hiệu và tiền xử lý}} \\
+$x[n]=u[n]-1024$ & Đưa mẫu ADC $11$ bit của MIT-BIH về dao động quanh $0$ & \eqref{eq:ch4-adc} \\
+$s[n]=\sum_{k=0}^{10}x[n-k]$, $\mathrm{lp}[n]=\sum_{k=0}^{10}s[n-k]$ & Lọc thông thấp Pan--Tompkins: hai tổng trượt $11$ mẫu nối tiếp & \eqref{eq:ch4-lp} \\
+$\mathrm{hp}[n]=57\,\mathrm{lp}[n-28]-\sum_{k=0}^{56}\mathrm{lp}[n-k]$ & Lọc thông cao: trừ trung bình trượt $57$ mẫu & \eqref{eq:ch4-hp} \\
+$d[n]=2\mathrm{hp}[n]+\mathrm{hp}[n-1]-\mathrm{hp}[n-3]-2\mathrm{hp}[n-4]$ & Đạo hàm năm điểm, làm nổi sườn dốc của QRS & \eqref{eq:ch4-der} \\
+$q[n]=(d[n]\gg12)^2$ & Bình phương sau khi giảm thang & \eqref{eq:ch4-sq} \\
+$\mathrm{mwi}[n]=\sum_{k=0}^{53}q[n-k]$ & Tích phân cửa sổ trượt $54$ mẫu ($150$~ms) & \eqref{eq:ch4-mwi} \\
+$\mathrm{SPK}\leftarrow\mathrm{SPK}+((p-\mathrm{SPK})\gg3)$, $\mathrm{THR1}=\mathrm{NPK}+((\mathrm{SPK}-\mathrm{NPK})\gg2)$, $\mathrm{THR2}=\mathrm{THR1}\gg1$ & Cập nhật mức đỉnh tín hiệu và hai ngưỡng thích nghi & \eqref{eq:ch4-thr} \\
+$y[n]=b_0x[n]+b_1x[n-1]+b_2x[n-2]-a_1y[n-1]-a_2y[n-2]$ & Một khâu bậc hai của bộ lọc Butterworth thông dải $0{,}5$--$40$~Hz & \eqref{eq:ch4-biquad} \\
+$y=(\mathrm{acc}+2^{19})\gg20$ & Đổi thang của bộ lọc khi hệ số nhân $2^{20}$ & Mục~\ref{sec:tienxuly} \\
+$R=\arg\max_{|r-r_c|\le18}|y[r+D]|$ & Tinh chỉnh vị trí đỉnh R trong $\pm50$~ms, $D=2$ & \eqref{eq:ch4-refine} \\
+$w_i=y[R+D-180+i]$, $i=0,\dots,359$ & Cắt cửa sổ $360$ mẫu ($1$~s) quanh đỉnh R & \eqref{eq:ch4-window} \\
+$m=\lfloor\frac{1}{360}\sum_i w_i\rceil$, $\sigma=\lfloor\sqrt{\lfloor\frac{1}{360}\sum_i(w_i-m)^2\rceil}\rfloor$, $z_{q,i}=\mathrm{clamp}(\lfloor\frac{16(w_i-m)}{\sigma+1}\rceil,-127,127)$ & Chuẩn hoá z-score bằng số nguyên cho từng cửa sổ & \eqref{eq:ch4-zscore} \\
+$\mathrm{RR}_k=R_k-R_{k-1}$, $\overline{\mathrm{RR}}=\frac{1}{n}\sum_{j=0}^{n-1}\mathrm{RR}_{k-j}$, $\rho=\mathrm{RR}_k/\overline{\mathrm{RR}}$ & Bốn đặc trưng nhịp điệu: RR trước, RR sau, RR trung bình ($n\le8$) và tỉ số $\rho$ & \eqref{eq:ch4-rr} \\[4pt]
+
+\multicolumn{3}{@{}l}{\textbf{F.2 Mô hình và lượng tử hoá}} \\
+$y[n]=\sum_{m=0}^{K-1}w[m]\,x[n+m]$ & Tích chập một chiều (chưa tính bias) & Mục~\ref{sec:cnn1d} \\
+$\mathcal{L}=\frac{\sum_n w_{y_n}(1-p_n)^{\gamma}(-\log p_n)}{\sum_n w_{y_n}}$, $w_c\propto1/\sqrt{N_c}$ & Hàm mất mát tập trung (focal loss) có trọng số lớp & \eqref{eq:ch4-focal} \\
+$W'_o=W_o\frac{\gamma_o}{\sqrt{\sigma_o^2+\epsilon}}$, $b'_o=\beta_o-\mu_o\frac{\gamma_o}{\sqrt{\sigma_o^2+\epsilon}}$ & Gộp chuẩn hoá theo lô (BatchNorm) vào trọng số và bias & \eqref{eq:ch4-foldbn} \\
+$v=q\cdot2^{-e}$ & Giá trị thực của số nguyên $q$ với số mũ $e$ & Phụ lục~\ref{pl:luongtu} \\
+$s=k_c+a_{in}-a_{out}$ & Lượng dịch khi lượng tử lại, từ số mũ trọng số và kích hoạt & Phụ lục~\ref{pl:luongtu} \\
+$\mathrm{acc}=\sum w_qx_q+b_q$, $y_q=\mathrm{clamp}((\mathrm{acc}+2^{s-1})\gg s,0,127)$ & Tích luỹ int32 và lượng tử lại về int8 có ReLU & \eqref{eq:ch4-requant} \\
+$\hat y=\arg\max_i z_i$ & Nhãn dự đoán, không cần tính softmax & \eqref{eq:ch4-argmax} \\
+$\mathrm{acc}=\mathrm{rsr}((P_1\ll7)+P_0,S_G)+P_2+\mathrm{bias}$, $h=\mathrm{clamp}(\mathrm{rsr}(\mathrm{acc},S_O),0,127)$ & Ghép ba hàng PE của FC1 (GAP và đặc trưng RR) thành một đầu ra & \eqref{eq:rowcombine} \\[4pt]
+
+\multicolumn{3}{@{}l}{\textbf{F.3 Đánh giá}} \\
+$\mathrm{Se}_c=\frac{TP_c}{TP_c+FN_c}$, ${+}\mathrm{P}_c=\frac{TP_c}{TP_c+FP_c}$, $F1_c=\frac{2\,\mathrm{Se}_c\,{+}\mathrm{P}_c}{\mathrm{Se}_c+{+}\mathrm{P}_c}$ & Độ nhạy, độ chính xác dương và F1 của lớp $c$ & \eqref{eq:ch4-metric} \\
+$\text{macro-F1}=\frac{1}{N_{\text{lớp}}}\sum_c F1_c$ & Trung bình F1 không trọng số theo số lớp & Mục~\ref{sec:dulieu} \\[4pt]
+
+\multicolumn{3}{@{}l}{\textbf{F.4 Ánh xạ và đường dữ liệu phần cứng}} \\
+$\mathrm{addr}=(t+\mathrm{pad})\cdot C+c$ & Địa chỉ phần tử vị trí $t$, kênh $c$ khi lưu kênh cuối & Mục~\ref{sec:anhxa} \\
+$K=K_w\cdot C_{in}$, $k=j\cdot C_{in}+i$ & Độ dài tích vô hướng và chỉ số trải phẳng (vị trí $j$ trong nhân, kênh $i$) & Mục~\ref{sec:anhxa} \\
+$\mathrm{addr}=\mathrm{base}+n\cdot\texttt{window\_step}+k$ & Địa chỉ ifmap do AGU sinh cho cửa sổ $n$ & \eqref{eq:agu} \\
+$\mathrm{addr}_w=\texttt{w\_base}+c\cdot K+k$, $\mathrm{addr}_b=\texttt{b\_base}+c$ & Địa chỉ trọng số và bias của kênh ra $c$ & Mục~\ref{sec:mem} \\
+$\texttt{compute\_en}=\texttt{act\_valid}\,\&\,\texttt{wgt\_valid}$, $\texttt{acc\_init}=\texttt{act\_first}\,\&\,\texttt{wgt\_first}$ & Điều kiện PE nhân--cộng và nạp giá trị đầu cho bộ tích luỹ & \eqref{eq:pe-ctrl} \\
+$q=(a+2^{s-1})\gg s$ ($s>0$), $q=a$ ($s=0$), $q=a\ll(-s)$ ($s<0$), $y=\mathrm{clamp}(q,0,127)$ hoặc $\mathrm{clamp}(q,-127,127)$ & Lượng tử lại trong khối hậu xử lý, có hoặc không có ReLU & \eqref{eq:requant} \\
+$\mathrm{addr}=\mathrm{out\_base}+(\mathrm{out\_pos}+\mathrm{pad})\cdot C_{out}+(\mathrm{col\_base}+c)$ & Địa chỉ bộ ghi lưu kết quả ô & \eqref{eq:wraddr} \\
+$\mathrm{out\_pos}=\mathrm{row\_base}/2+j$ & Vị trí đầu ra khi layer có gộp cực đại & Mục~\ref{sec:stage} \\
+$N_{\text{ô}}=\lceil T/R_{\text{eff}}\rceil\cdot\lceil C_{out}/C\rceil$, $R_{\text{eff}}=R\,\&\,{\sim}1$ (có pool) hoặc $R$ & Số ô tính toán của một layer & \eqref{eq:soo} \\[4pt]
+
+\multicolumn{3}{@{}l}{\textbf{F.5 Thời gian và hiệu năng}} \\
+$\tau=K\cdot\max(R_u,C_u)+(K+R_u+C_u)+\delta$ & Số chu kỳ một ô khi nạp xong mới tính & \eqref{eq:otile} \\
+$\delta=20+R+2C_u+N_{\text{out}}$ ($=27+2C_u+N_{\text{out}}$ khi $R=7$) & Chu kỳ cố định của một ô layer tích chập, $N_{\text{out}}$ là số byte ghi ra & Mục~\ref{sec:stage} \\
+$\delta_{\text{FC}}=55$ & Hằng số khớp từ số đo cho FC1 và FC2 & Mục~\ref{sec:bandwidth} \\
+$\tau\approx3\cdot\max(R_u,C_u)\cdot K+(K+R_u+C_u)$ & Thời gian một ô với loader cũ ($3$ chu kỳ mỗi byte) & \eqref{eq:otile-cu} \\
+$\tau=\lceil K/W\rceil\cdot\max(R_u,C_u)+(K+R_u+C_u)+\delta$ & Dự báo khi đọc rộng $W$ byte mỗi chu kỳ & Mục~\ref{sec:bandwidth} \\
+$\tau=\max\big(\lceil K/W\rceil\max(R_u,C_u),\,K+R_u+C_u\big)+\delta$ & Dự báo khi nạp chồng lên tính & Mục~\ref{sec:bandwidth} \\
+$T_{\text{tính}}\approx K+R+C$ & Thời gian tính lý tưởng của một ô trên mảng systolic & \eqref{eq:tile-ideal} \\
+$\eta=\frac{\text{MAC}}{\text{chu kỳ}\times R\times C}$ & Hiệu suất sử dụng PE & \eqref{eq:eta} \\
+$\eta\approx\mathrm{occ}/(M+1)$, $M=\max(R,C)$ & Giới hạn hiệu suất khi nạp tuần tự rồi mới tính & \eqref{eq:eta-approx} \\
+$\text{GOPS}=\frac{2\cdot\text{MAC}}{t}$, $\text{GOPS}_{\text{đỉnh}}=2\cdot R\cdot C\cdot f$ & Thông lượng (mỗi MAC tính hai phép toán) và mức đỉnh ở tần số $f$ & Mục~\ref{sec:hieunang} \\
+$E=P\cdot t$, $\text{GOPS/W}=\text{GOPS}/P$ & Năng lượng mỗi nhịp và hiệu quả năng lượng & Mục~\ref{sec:hieunang} \\
+$\text{LE}\approx14\,040+557\cdot R\cdot C$ & Ước lượng thô số phần tử logic theo số PE & Mục~\ref{sec:somang} \\[4pt]
+
+\multicolumn{3}{@{}l}{\textbf{F.6 Giao tiếp}} \\
+$G(x)=x^{16}+x^{12}+x^{5}+1$ (\texttt{0x1021}), giá trị đầu \texttt{0xFFFF} & Đa thức CRC-16/CCITT-FALSE của khung gói & Mục~\ref{sec:khungoi} \\
+$t_{\text{byte}}=10/\text{baud}$ & Thời gian truyền một byte UART 8N1 ($6{,}67\,\mu$s ở $1{,}5$~Mbaud) & Mục~\ref{sec:uartvl} \\
+$\texttt{CLK\_FREQ}/\texttt{BAUD\_RATE}\ge8$, $2\cdot\texttt{COUT\_MAX}\le\texttt{MAX\_PAYLOAD}$ & Ràng buộc tham số của khối UART và bộ nhớ GAP & Mục~\ref{sec:tongquanhw} \\
+\end{longtable}}

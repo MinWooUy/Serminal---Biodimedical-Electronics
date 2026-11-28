@@ -13,9 +13,9 @@ Khung gói gồm các trường sau:
 \begin{itemize}
   \item \textbf{\texttt{SOF}} (\texttt{0xA5}, \texttt{0x5A}): hai byte đồng bộ đánh dấu đầu khung.
   \item \textbf{\texttt{CMD}}: mã lệnh ở chiều từ host xuống, hoặc loại trả lời ở chiều ngược lại (\texttt{ACK}, \texttt{NACK}, \texttt{RESULT}).
-  \item \textbf{\texttt{SEQ}}: số thứ tự gói do host cấp; bộ tăng tốc lặp lại giá trị này trong khung trả lời để ghép cặp yêu cầu và phản hồi.
+  \item \textbf{\texttt{SEQ}}: số thứ tự gói do host cấp. Bộ tăng tốc lặp lại giá trị này trong khung trả lời để ghép cặp yêu cầu và phản hồi.
   \item \textbf{\texttt{LENGTH DATA}} (\texttt{LEN\_LO}, \texttt{LEN\_HI}): độ dài của phần tải dữ liệu.
-  \item \textbf{\texttt{DATA\_PAYLOAD}}: tải dữ liệu gồm địa chỉ, tham số cấu hình hoặc dữ liệu cần truyền; vắng mặt khi độ dài bằng không.
+  \item \textbf{\texttt{DATA\_PAYLOAD}}: tải dữ liệu gồm địa chỉ, tham số cấu hình hoặc dữ liệu cần truyền, và vắng mặt khi độ dài bằng không.
   \item \textbf{\texttt{CRC}} (\texttt{CRC\_LO}, \texttt{CRC\_HI}): mã kiểm tra dư thừa vòng (Cyclic Redundancy Check, CRC) tính từ \texttt{CMD} đến hết \texttt{DATA\_PAYLOAD}.
 \end{itemize}
 
@@ -26,6 +26,6 @@ Bộ thu khung \texttt{packet\_rx} xử lý gói theo các nguyên tắc sau:
 \begin{itemize}
   \item Phần tải được giữ trong bộ đệm tạm và chỉ được công bố khi CRC trùng khớp, nên gói lỗi không bao giờ ghi vào bộ nhớ hay thay đổi cấu hình của bộ tăng tốc.
   \item Gói có độ dài vượt giới hạn \texttt{MAX\_PAYLOAD} hoặc sai CRC được báo lỗi để bộ điều khiển trả về tín hiệu từ chối (Negative Acknowledge, NACK) mã~$1$.
-  \item Khung nhận dở bị huỷ khi quá thời gian chờ không có byte mới, hoặc khi tầng vật lý báo lỗi khung; khi đó bộ thu quay về trạng thái chờ \texttt{SOF} và không gửi trả lời.
+  \item Khung nhận dở bị huỷ khi quá thời gian chờ không có byte mới, hoặc khi tầng vật lý báo lỗi khung. Khi đó bộ thu quay về trạng thái chờ \texttt{SOF} và không gửi trả lời.
 \end{itemize}
 Các mảng dữ liệu lớn hơn \texttt{MAX\_PAYLOAD} được host tách thành nhiều khung liên tiếp.

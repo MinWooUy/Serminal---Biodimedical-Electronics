@@ -1,12 +1,17 @@
 % Muc 1.5  --  phu trach: xem report/PHANCONG.md
 \section{Đóng góp của đề tài}\label{sec:dongGop}
-Các đóng góp dưới đây cụ thể hoá định vị ở Mục~\ref{sec:mucTieu}: mỗi đóng góp gắn với một kết quả đo được trình bày ở Chương~\ref{ch:thucnghiem}.
-
-\begin{goiy}
-  \begin{enumerate}
-    \item Pipeline ECG số nguyên end-to-end (Pan-Tompkins, lọc, z-score, CNN Lite int8) có golden vectors làm chuẩn so sánh, \emph{đánh giá liên bệnh nhân} (DS1/DS2, DS2 chạy một lần). Đo bằng: macro-F1, SVEB/VEB trên DS2.
-    \item Bộ tăng tốc Conv1D mảng PE $7\times7$ cấu hình bằng lệnh, chạy trọn 6 layer (conv0--conv3, FC1, FC2 + argmax) trên MAX~10; FC dùng chung mảng PE nhờ cờ CONFIG. Đo bằng: bit-exact trên các đoạn golden, 50~MHz, tài nguyên.
-    \item Giao thức lệnh Host--FPGA (CONFIG/RUN, stop-and-wait, CRC-16) và quy trình kiểm chứng đầu--cuối trên board, kèm phân rã độ trễ từ đỉnh R đến nhãn. Đo bằng: số nhịp khớp golden, thời gian từng thành phần.
-    \item Ghi rõ phần tự thiết kế và phần tái sử dụng (nếu có) để mô tả đúng đóng góp.
-  \end{enumerate}
-\end{goiy}
+Các đóng góp dưới đây cụ thể hoá mục tiêu ở Mục~\ref{sec:mucTieu}.
+Mỗi đóng góp gắn với một kết quả đo được, trình bày ở Chương~\ref{ch:thucnghiem}.
+\begin{enumerate}
+  \item \textbf{Chuỗi xử lý ECG số nguyên từ mẫu ADC đến nhãn,} gồm lọc, phát hiện đỉnh R theo Pan--Tompkins, chuẩn hoá và mô hình CNN Lite int8, kèm bộ vector chuẩn (golden) dùng làm mốc so sánh cho mọi khâu sau.
+  Chuỗi này được đánh giá liên bệnh nhân trên tập DS1 và DS2, trong đó DS2 chỉ chạy một lần sau khi mô hình đã đóng băng.
+  Đo bằng macro-F1, độ nhạy (Se) và độ chính xác dương (+P) của nhịp SVEB và VEB trên DS2.
+  \item \textbf{Bộ tăng tốc tích chập 1D cấu hình bằng lệnh trên FPGA MAX~10,} dùng một mảng PE dạng systolic cho cả bốn lớp tích chập và hai lớp kết nối đầy đủ, chạy trọn mạng đến nhãn đầu ra.
+  Kích thước mảng là tham số của RTL, và bản chính dùng mảng $7\times7$.
+  Đo bằng số nhịp khớp từng bit với golden, tần số xung nhịp, tài nguyên và số chu kỳ mỗi nhịp.
+  \item \textbf{Giao thức lệnh giữa host và bộ tăng tốc qua UART} theo kiểu gửi rồi chờ, có kiểm tra CRC, cùng quy trình kiểm chứng đầu--cuối trên board.
+  Đo bằng số nhịp khớp golden và thời gian của từng thành phần trên đường đi của một nhịp.
+  \item \textbf{Mô hình chu kỳ theo từng ô tính toán,} rút ra từ mô phỏng RTL, dùng để tìm nút thắt hiệu năng và dự báo cấu hình mới trước khi tổng hợp.
+  Đo bằng sai lệch giữa dự báo và số chu kỳ đo trên board ở ba kích thước mảng.
+\end{enumerate}
+Các phương pháp và bộ dữ liệu của người khác được trích dẫn tại nơi sử dụng.

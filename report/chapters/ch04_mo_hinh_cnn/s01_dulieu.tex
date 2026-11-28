@@ -7,7 +7,7 @@ Hình~\ref{fig:ch4-khoidulieu} tóm tắt các bước chuẩn bị dữ liệu,
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{ch04_mo_hinh_cnn/khoi_dulieu}
-  \caption{Các bước chuẩn bị dữ liệu từ cơ sở dữ liệu MIT-BIH; hai tập DS1 và DS2 được chia theo bệnh nhân.}\label{fig:ch4-khoidulieu}
+  \caption{Các bước chuẩn bị dữ liệu từ cơ sở dữ liệu MIT-BIH. Hai tập DS1 và DS2 được chia theo bệnh nhân.}\label{fig:ch4-khoidulieu}
 \end{figure}
 
 \subsection{Cơ sở dữ liệu và các lớp nhịp}
@@ -18,9 +18,9 @@ Mỗi nhịp tim trong cơ sở dữ liệu đã được các bác sĩ tim mạ
 
 Theo chuẩn AAMI, các nhãn gốc được gom về bốn lớp có ý nghĩa lâm sàng khác nhau:
 \begin{itemize}
-  \item \textbf{N}: nhịp bình thường, kể cả nhịp block nhánh, khởi phát từ nút xoang và dẫn truyền qua đường bình thường;
-  \item \textbf{S}: nhịp ngoại tâm thu trên thất (SVEB), khởi phát sớm từ tâm nhĩ hoặc nút nhĩ--thất nên phức bộ QRS thường vẫn hẹp và gần giống nhịp N;
-  \item \textbf{V}: nhịp ngoại tâm thu thất (VEB), khởi phát từ tâm thất nên phức bộ QRS rộng và biến dạng rõ rệt;
+  \item \textbf{N}: nhịp bình thường, kể cả nhịp block nhánh, khởi phát từ nút xoang và dẫn truyền qua đường bình thường.
+  \item \textbf{S}: nhịp ngoại tâm thu trên thất (SVEB), khởi phát sớm từ tâm nhĩ hoặc nút nhĩ--thất nên phức bộ QRS thường vẫn hẹp và gần giống nhịp N.
+  \item \textbf{V}: nhịp ngoại tâm thu thất (VEB), khởi phát từ tâm thất nên phức bộ QRS rộng và biến dạng rõ rệt.
   \item \textbf{F}: nhịp hoà, khi xung động từ nút xoang và từ tâm thất cùng kích hoạt tâm thất, tạo ra hình dạng trung gian giữa N và V.
 \end{itemize}
 Lớp Q gồm các nhịp không xác định được bị loại khỏi đánh giá.
@@ -60,7 +60,8 @@ Nếu chia ngẫu nhiên theo nhịp, các nhịp của cùng một bệnh nhân
 Chia theo bệnh nhân phản ánh đúng tình huống sử dụng thực tế, đổi lại kết quả thấp hơn đáng kể so với các công bố chia theo nhịp.
 
 Trên DS1, các cấu hình được so sánh bằng kiểm định chéo năm fold, trong đó các fold cũng được chia theo bản ghi.
-Mỗi nhịp của DS1 được dự đoán đúng một lần bởi mô hình không thấy bản ghi của nó khi huấn luyện; chỉ số được tính trên toàn bộ các dự đoán này và lặp lại với ba seed để ước lượng độ dao động.
+Mỗi nhịp của DS1 được dự đoán đúng một lần bởi mô hình không thấy bản ghi của nó khi huấn luyện.
+Chỉ số được tính trên toàn bộ các dự đoán này và lặp lại với ba seed để ước lượng độ dao động.
 Tập DS2 được khoá và chỉ đánh giá một lần sau khi mô hình đã đóng băng, không tham số nào được điều chỉnh theo kết quả DS2.
 
 \subsection{Chỉ số đánh giá}
@@ -73,7 +74,7 @@ Các chỉ số dùng trong cả bốn lần được định nghĩa dưới đ�
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.6\textwidth]{ch04_mo_hinh_cnn/khoi_danhgia}
-  \caption{Bốn lần đánh giá và kết quả chính. Ba lần đầu dùng DS1; DS2 chỉ được đánh giá một lần, với pipeline số nguyên. Khối nét đứt là khối kế tiếp.}\label{fig:ch4-khoidanhgia}
+  \caption{Bốn lần đánh giá và kết quả chính. Ba lần đầu dùng DS1, còn DS2 chỉ được đánh giá một lần, với pipeline số nguyên. Khối nét đứt là khối kế tiếp.}\label{fig:ch4-khoidanhgia}
 \end{figure}
 
 Với mỗi lớp $c$, gọi $TP_c$, $FP_c$ và $FN_c$ lần lượt là số nhịp được phân loại đúng vào lớp $c$, số nhịp bị gán nhầm vào lớp $c$ và số nhịp của lớp $c$ bị bỏ sót.
@@ -84,8 +85,10 @@ Với mỗi lớp $c$, gọi $TP_c$, $FP_c$ và $FN_c$ lần lượt là số nh
   F1_c=\frac{2\,\Se_c\,\PPV_c}{\Se_c+\PPV_c}.
   \label{eq:ch4-metric}
 \end{equation}
-Độ nhạy cho biết trong các nhịp thật sự thuộc lớp $c$, mô hình phát hiện được bao nhiêu phần; độ chính xác dương cho biết trong các lần mô hình báo lớp $c$, bao nhiêu lần báo đúng.
-F1 là trung bình điều hoà của hai đại lượng này; khác với trung bình cộng, trung bình điều hoà bị kéo về giá trị nhỏ hơn, nên F1 chỉ cao khi cả $\Se$ và $\PPV$ cùng cao.
+Độ nhạy cho biết trong các nhịp thật sự thuộc lớp $c$, mô hình phát hiện được bao nhiêu phần.
+Độ chính xác dương cho biết trong các lần mô hình báo lớp $c$, bao nhiêu lần báo đúng.
+F1 là trung bình điều hoà của hai đại lượng này.
+Khác với trung bình cộng, trung bình điều hoà bị kéo về giá trị nhỏ hơn, nên F1 chỉ cao khi cả $\Se$ và $\PPV$ cùng cao.
 Ví dụ, một lớp có $\Se=1$ nhưng $\PPV=0{,}1$ chỉ đạt $F1\approx0{,}18$, trong khi trung bình cộng là $0{,}55$.
 Chỉ số chính của đề tài là macro-F1, tức trung bình cộng F1 của bốn lớp.
 Với dữ liệu mất cân bằng, độ chính xác tổng thể bị lớp N chi phối: một mô hình luôn trả lời N đã đạt khoảng 90\,\%.

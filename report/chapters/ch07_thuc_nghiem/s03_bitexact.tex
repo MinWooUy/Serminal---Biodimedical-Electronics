@@ -1,7 +1,7 @@
 % Muc 7.3  --  phu trach: xem report/PHANCONG.md
 % nguon: results/hardware_logs/check_all_resident_20261124.txt, multi_all_20261118-165801.log,
 %        results/2026-11-24_a5fb3f12_board_compare/log.txt
-\section{Kiểm chứng bit-exact}\label{sec:bitexact}
+\section{Kiểm chứng khớp từng bit}\label{sec:bitexact}
 \subsection{Chuỗi kiểm chứng}
 Mục tiêu của kiểm chứng là chứng tỏ kết quả tính trên FPGA khớp từng bit với mô hình chuẩn (golden), không phải chỉ gần đúng.
 Việc này được chia thành ba bước, mỗi bước so hai khâu (Hình~\ref{fig:chuoikiemchung}).
@@ -21,10 +21,10 @@ Việc này được chia thành ba bước, mỗi bước so hai khâu (Hình~\
 
 \subsection{Kết quả trên board}
 Toàn bộ $1\,306$ nhịp của $8$ đoạn golden cho logit, nhãn và mã CRC-32 từng đoạn trùng golden (Bảng~\ref{tab:digest}).
-Phép kiểm được chạy hai lần: ngày 18/11/2026 trên bitstream trước khi sửa loader ở $921\,600$~baud, và ngày 24/11/2026 trên bitstream hiện tại ở $1{,}5$~Mbaud với chế độ nạp mô hình một lần (cờ \texttt{--resident} của host).
+Phép kiểm được chạy hai lần: trên bitstream trước khi sửa loader ở $921\,600$~baud, và trên bitstream hiện tại ở $1{,}5$~Mbaud với chế độ nạp mô hình một lần (cờ \texttt{--resident} của host).
 
 \begin{table}[htbp]\centering
-\caption{Kết quả so board với golden ngày 24/11/2026.}\label{tab:digest}
+\caption{Kết quả so board với golden trên bitstream hiện tại.}\label{tab:digest}
 \small
 \begin{tabular}{@{}lrcr@{}}
 \toprule
@@ -41,10 +41,11 @@ Tổng & 1\,306/1\,306 & không có nhịp lỗi & 267 \\ \bottomrule
 \end{tabular}
 \end{table}
 
-Ngoài các đoạn golden, ngày 24/11/2026 toàn bộ bản ghi 208 (khoảng $30$ phút tín hiệu, $2\,946$ nhịp do bộ phát hiện tìm ra) được chạy trên board.
+Ngoài các đoạn golden, toàn bộ bản ghi 208 (khoảng $30$ phút tín hiệu, $2\,946$ nhịp do bộ phát hiện tìm ra) được chạy trên board.
 Board trả lời đủ $2\,946$ nhịp, và nhãn trùng với mô hình int8 phần mềm ở cả $2\,946$ nhịp.
 
 \subsection{Phạm vi của kết luận}
 Cả $8$ đoạn golden và bản ghi 208 đều thuộc DS1, tức dữ liệu mô hình đã thấy khi huấn luyện.
-Các kết quả trong mục này vì vậy chỉ chứng minh rằng \emph{phần cứng khớp phần mềm}; chúng không nói gì về khả năng tổng quát hoá, vốn lấy từ DS2 (Mục~\ref{sec:dochinhxac}).
-Khớp từng bit trên một tập vector cũng không chứng minh đúng với mọi đầu vào; các trường hợp biên của từng khối được kiểm riêng trong mô phỏng (Mục~\ref{sec:mophong}).
+Các kết quả trong mục này vì vậy chỉ chứng minh rằng \emph{phần cứng khớp phần mềm}, và không nói gì về khả năng tổng quát hoá, vốn lấy từ DS2 (Mục~\ref{sec:dochinhxac}).
+Khớp từng bit trên một tập vector cũng không chứng minh đúng với mọi đầu vào.
+Các trường hợp biên của từng khối được kiểm riêng trong mô phỏng (Mục~\ref{sec:mophong}).
