@@ -1,11 +1,26 @@
 % Muc 2.5  --  phu trach: xem report/PHANCONG.md
+% nguon: toan van liu2023fully (Front. Physiol.); tom tat cong khai cua li2026lightweight va hariri2026hardware;
+%        liu2025fpga1dcnn chi doc duoc tieu de (toan van can dang nhap) nen khong dung so lieu
 \section{Các công trình liên quan và khoảng trống nghiên cứu}\label{sec:lienquan}
-\begin{goiy}
-  \begin{itemize}
-    \item Nhóm 1: phân loại ECG bằng học sâu trên PC/GPU (độ chính xác cao, không quan tâm triển khai).
-    \item Nhóm 2: triển khai ECG trên vi điều khiển/FPGA/ASIC (số bit, tài nguyên, công suất, độ chính xác).
-    \item \textbf{Chỉ nêu công trình đã đọc và trích dẫn;} lập bảng so sánh (Bảng~\ref{tab:sosanh}): nền tảng, mô hình, độ rộng bit, tài nguyên, độ chính xác, có kiểm chứng bit-exact hay không.
-    \item Khoảng trống: chuỗi đầy đủ từ pipeline số nguyên đến chạy trọn mạng trên FPGA nhỏ với kiểm chứng từng bit.
-  \end{itemize}
-\end{goiy}
-\bangcho{so sánh 2--4 công trình liên quan (nền tảng, mô hình, bit, tài nguyên, độ chính xác)}{So sánh với các công trình liên quan.}{tab:sosanh}
+Các công trình về phân loại ECG có thể chia thành hai nhóm: nhóm tập trung vào mô hình chạy trên máy tính và nhóm đưa mô hình xuống phần cứng.
+Mục này chỉ nêu các công trình đã đọc và trích dẫn.
+
+\subsection{Mô hình chạy trên máy tính}
+De Chazal và cộng sự~\cite{dechazal2004automatic} đề xuất cách chia MIT-BIH thành hai tập DS1 và DS2 không chung bệnh nhân, và dùng bộ phân loại tuyến tính trên đặc trưng hình thái và khoảng RR.
+Cách chia này trở thành giao thức đánh giá liên bệnh nhân được dùng trong đề tài.
+Kiranyaz và cộng sự~\cite{kiranyaz2016realtime} dùng mạng CNN một chiều huấn luyện riêng cho từng bệnh nhân, tức mô hình được thấy một phần dữ liệu của chính bệnh nhân cần phân loại.
+Li và cộng sự~\cite{li2026lightweight} đề xuất một mạng CNN một chiều nông ba khối cho năm lớp N, S, V, F, Q trên bản MIT-BIH đã tiền xử lý sẵn ($125$~Hz, đoạn $187$ mẫu quanh đỉnh R), đạt độ chính xác $0{,}9867$ và macro-F1 $0{,}9254$.
+Chính các tác giả lưu ý rằng kiểm định chéo của họ chia theo mẫu chứ không theo bệnh nhân, nên kết quả không phản ánh trực tiếp khả năng tổng quát hoá sang bệnh nhân mới.
+
+\subsection{Triển khai trên phần cứng}
+Liu và cộng sự~\cite{liu2023fully} hiện thực một mạng CNN một chiều int8 (bốn lớp tích chập và một lớp kết nối đầy đủ) trên FPGA Cyclone~V ở $50$~MHz.
+Mạng này phân loại từng bản ghi $10$~s của đạo trình II thuộc cơ sở dữ liệu Chapman--Shaoxing thành bốn loại nhịp điệu, đạt macro-F1 $0{,}9205$ sau lượng tử hoá, xử lý một bản ghi trong $66\,\mu$s và tiêu thụ $67{,}74$~mW theo báo cáo của tác giả.
+Kết quả phần cứng được so ở mức độ chính xác phân loại, không báo cáo việc so khớp từng bit với phần mềm.
+Liu và cộng sự~\cite{liu2025fpga1dcnn} cũng đề xuất một bộ tăng tốc CNN một chiều trên FPGA cho phân loại loạn nhịp thời gian thực.
+Ở mức tổng quan, Hariri và cộng sự~\cite{hariri2026hardware} phân tích có hệ thống $59$ công trình về bộ tăng tốc phần cứng cho tín hiệu tim mạch, chia theo ba khâu là khử nhiễu, trích đặc trưng và hỗ trợ quyết định bằng học máy, và nhận định kiến trúc kết hợp FPGA--ASIC cùng các bộ tăng tốc AI tại biên là hướng hứa hẹn.
+
+\subsection{Khoảng trống nghiên cứu}
+Các công trình trên khác nhau về cách chia dữ liệu, tập lớp và định nghĩa độ trễ, nên con số của chúng không so trực tiếp được với nhau (Bảng~\ref{tab:sosanh} ở Mục~\ref{sec:banluan}).
+Đặc biệt, kết quả trên phép chia theo mẫu hoặc theo từng bệnh nhân thường cao hơn nhiều so với phép chia liên bệnh nhân DS1/DS2.
+Trong các công trình đã đọc, chưa có công trình nào kết hợp cả ba điều: đánh giá liên bệnh nhân, chạy trọn mạng trên một FPGA nhỏ, và kiểm chứng kết quả phần cứng khớp từng bit với mô hình số nguyên tham chiếu.
+Đề tài nhắm vào khoảng trống này.

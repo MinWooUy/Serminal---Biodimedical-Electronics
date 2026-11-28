@@ -1,10 +1,32 @@
 % Muc 8.1  --  phu trach: xem report/PHANCONG.md
+% nguon: report/DINHVI.md C1--C14; Chuong 7 (tab:ds2, tab:digest, tab:somang)
 \section{Kết quả đạt được}\label{sec:ketqua}
 Đề tài đã xây dựng \dinhvi.
+Câu hỏi nghiên cứu ở Mục~\ref{sec:mucTieu} được trả lời là \emph{có}: mạng CNN Lite int8 chạy trọn sáu layer trên FPGA MAX~10 ở $50$~MHz, và kết quả khớp từng bit với mô hình số nguyên tham chiếu trên phần mềm.
+Các kết quả dưới đây đi theo từng đóng góp ở Mục~\ref{sec:dongGop}, và mọi số đều lấy từ Chương~\ref{ch:thucnghiem}.
 
-\begin{goiy}
-  Trả lời trực tiếp câu hỏi nghiên cứu ở Mục~\ref{sec:mucTieu}: mỗi đóng góp (Mục~\ref{sec:dongGop}) $\to$ một kết quả đo được:
-  pipeline số nguyên đánh giá liên bệnh nhân (macro-F1 DS2 $\approx0.603$); accelerator chạy trọn 6 layer, bit-exact 1\,306/1\,306 nhịp;
-  giao thức lệnh, công cụ quan sát và phân rã độ trễ; tài nguyên 83\,\% LE, 50~MHz.
-  Nhắc rõ phạm vi (MIT-BIH một kênh) và liên hệ phần hạn chế ở Mục~\ref{sec:banluan}.
-\end{goiy}
+\begin{itemize}
+  \item \textbf{Chuỗi xử lý số nguyên và mô hình.}
+  Trên DS2 (liên bệnh nhân, chạy một lần sau khi đóng băng mô hình), CNN Lite int8 đạt macro-F1 $0{,}603$ khi dùng vị trí nhịp theo chú thích, $0{,}599$ và $0{,}594$ khi chạy đầu--cuối với bộ phát hiện đỉnh R.
+  Lượng tử hoá int8 chỉ làm macro-F1 giảm $0{,}003$ so với bản số thực.
+  Nhịp V được nhận tốt (Se $92{,}3\,\%$, +P $94{,}0\,\%$), còn nhịp S có Se $71{,}4\,\%$ nhưng +P chỉ $40{,}8\,\%$.
+  Bộ phát hiện đỉnh R đạt Se $99{,}753\,\%$ và +P $99{,}682\,\%$.
+  \item \textbf{Bộ tăng tốc chạy trọn mạng và khớp từng bit.}
+  Một mảng PE $7\times7$ dùng chung cho bốn layer tích chập và hai layer kết nối đầy đủ, cấu hình bằng lệnh qua UART.
+  Trên board, cả $1\,306$ nhịp của $8$ đoạn golden cho logit, nhãn và mã CRC-32 trùng golden, và nhãn trùng mô hình int8 phần mềm ở cả $2\,946$ nhịp của bản ghi 208.
+  Thiết kế dùng $83\,\%$ LE, đạt $50$~MHz và tính một nhịp trong $7{,}34$~ms ($367\,091$ chu kỳ).
+  \item \textbf{Chẩn đoán và cải thiện hiệu năng.}
+  Phân tích theo từng ô chỉ ra nút thắt là nạp dữ liệu.
+  Hai sửa đổi (loader một byte mỗi chu kỳ và dùng sáu hàng PE cho layer có pool) giảm thời gian tính từ $41{,}17$~ms xuống $7{,}34$~ms, tức nhanh hơn $5{,}6$ lần.
+  Mô hình chu kỳ theo từng ô lệch dưới $0{,}2\,\%$ so với số đo, và đã dự báo đúng bản $6\times8$ trước khi tổng hợp ($346\,404$ so với $347\,003$ chu kỳ đo).
+  \item \textbf{Giao thức, công cụ kiểm chứng và khả năng cấu hình.}
+  Giao thức lệnh có CRC chạy ở $1{,}5$~Mbaud.
+  Khi nạp mô hình một lần vào bộ nhớ trên chip, mỗi nhịp chỉ còn khoảng $0{,}10$~s thay cho khoảng $1$~s.
+  Cùng mã RTL chạy đúng ở ba kích thước mảng $3\times3$, $6\times8$ và $7\times7$, cho phép đổi tài nguyên lấy tốc độ: bản $3\times3$ dùng $38\,\%$ LE và tính chậm gấp $3$ lần.
+  Các phép kiểm chạy lại được bằng các script có sẵn trong kho mã (Phụ lục~\ref{pl:tailap}).
+\end{itemize}
+
+Phạm vi của các kết luận cần được nói rõ.
+Kết quả khớp từng bit chứng minh phần cứng tính đúng như phần mềm trên dữ liệu đã kiểm, còn khả năng tổng quát hoá của mô hình chỉ lấy từ DS2, trên một cơ sở dữ liệu (MIT-BIH) và một kênh tín hiệu.
+Đề tài không nhắm tới tốc độ hay công suất tốt nhất.
+Các con số về tốc độ và công suất được nêu để mô tả hệ thống, kèm cách đo hoặc ước lượng của từng số (Mục~\ref{sec:banluan}).

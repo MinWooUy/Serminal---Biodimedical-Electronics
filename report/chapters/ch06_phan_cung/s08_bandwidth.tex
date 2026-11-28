@@ -1,7 +1,7 @@
 % Muc 6.8  --  phu trach: xem report/PHANCONG.md
 \section{Hiệu suất PE và tối ưu băng thông nạp dữ liệu}\label{sec:bandwidth}
 Mục này trình bày quá trình xác định và khắc phục nút thắt hiệu năng của bộ tăng tốc: từ một thiết kế đúng nhưng chậm (hiệu suất PE $1{,}6\,\%$) đến thiết kế hiện tại nhanh hơn $5{,}6$ lần (hiệu suất $\approx9\,\%$), và vì sao phần còn lại vẫn chưa cao.
-Các số \emph{đo} được lấy từ giá trị \texttt{cycles} của lệnh \texttt{RUN} trên board; các số \emph{dự báo} đến từ một mô hình giải tích và được ghi rõ.
+Các số \emph{đo} được lấy từ giá trị \texttt{cycles} của lệnh \texttt{RUN} trên board, còn các số \emph{dự báo} đến từ một mô hình giải tích và được ghi rõ.
 
 \subsection{Chỉ số: hiệu suất PE}
 Hiệu suất sử dụng PE (PE utilization) được định nghĩa là tỉ lệ giữa số MAC mà thuật toán cần và số MAC mà mảng có thể thực hiện trong cùng thời gian:
@@ -10,7 +10,7 @@ Hiệu suất sử dụng PE (PE utilization) được định nghĩa là tỉ l
   \text{MAC}=1\,609\,344\ \text{mỗi nhịp},\quad R\times C=49.
 \end{equation}
 Mảng $7\times7$ thực hiện tối đa $49$ MAC mỗi chu kỳ, nên mức lý tưởng là $1\,609\,344/49\approx32{,}8$ nghìn chu kỳ mỗi nhịp, tức $0{,}66$~ms.
-(Số MAC tính theo thuật toán; FC1 dùng ba hàng PE nên phần cứng thực hiện nhiều hơn, xem Mục~\ref{sec:anhxa}.)
+(Số MAC tính theo thuật toán. FC1 dùng ba hàng PE nên phần cứng thực hiện nhiều hơn, xem Mục~\ref{sec:anhxa}.)
 
 \subsection{Chẩn đoán}
 Thiết kế ban đầu chạy đúng (khớp golden từng bit) nhưng cần $2\,058\,467$ chu kỳ, tức $41{,}17$~ms, cho một nhịp: gấp $63$ lần mức lý tưởng, hiệu suất $\eta=1{,}6\,\%$.
@@ -32,22 +32,25 @@ Mô hình đủ chính xác để kết luận nút thắt là \emph{nạp dữ 
 \subsection{Hai sửa đổi}
 \sloppy
 \begin{enumerate}
-  \item \textbf{Loader pipeline $1$ byte/chu kỳ} (\texttt{conv1d\_ifmap\_loader}, \texttt{conv1d\_weight\_loader}): lệnh đọc SRAM phát ở mỗi chu kỳ và byte về ở chu kỳ sau được ghi thẳng vào FIFO; khi FIFO đầy, byte được giữ ở thanh ghi đệm và loader ngừng phát.
+  \item \textbf{Loader pipeline $1$ byte/chu kỳ} (\texttt{conv1d\_ifmap\_loader}, \texttt{conv1d\_weight\_loader}): lệnh đọc SRAM phát ở mỗi chu kỳ và byte về ở chu kỳ sau được ghi thẳng vào FIFO.
+  Khi FIFO đầy, byte được giữ ở thanh ghi đệm và loader ngừng phát.
   Thời gian nạp một ô giảm từ $3\cdot\max(R_u,C_u)\cdot K$ còn $\max(R_u,C_u)\cdot K$.
   \item \textbf{Layer có pool dùng số hàng chẵn lớn nhất ($6$)}: \texttt{rows\_per\_tile = pool ? ARRAY\_ROWS \& \textasciitilde1 : ARRAY\_ROWS} trong \texttt{conv1d\_layer\_top}.
   Số ô của conv0, conv1, conv2 giảm từ $540$, $450$, $450$ xuống $180$, $150$, $150$.
   Bit~5 của \texttt{INFO} báo bitstream có tính năng này.
 \end{enumerate}
 \fussy
-Mô hình ước lượng hai bước cho $\approx785$ nghìn (bước 1) và $\approx336$ nghìn (bước 2) chu kỳ cho conv0--conv3; sau khi sửa cả hai, mô phỏng RTL ($363\,732$ chu kỳ) và số đo trên board ($363\,732$ chu kỳ) \emph{trùng từng chu kỳ}.
-Hai sửa đổi được đưa vào bitstream cùng lúc, nên số đo chỉ cho kết quả chung; đóng góp riêng của từng bước chỉ là ước lượng của mô hình (khoảng ba phần tư thuộc loader và một phần tư thuộc pool).
+Mô hình ước lượng hai bước cho $\approx785$ nghìn (bước 1) và $\approx336$ nghìn (bước 2) chu kỳ cho conv0--conv3.
+Sau khi sửa cả hai, mô phỏng RTL ($363\,732$ chu kỳ) và số đo trên board ($363\,732$ chu kỳ) \emph{trùng từng chu kỳ}.
+Hai sửa đổi được đưa vào bitstream cùng lúc, nên số đo chỉ cho kết quả chung.
+Đóng góp riêng của từng bước chỉ là ước lượng của mô hình (khoảng ba phần tư thuộc loader và một phần tư thuộc pool).
 
 \subsection{Kết quả đo trên board}
 Bảng~\ref{tab:truocsau} so sánh từng layer trước và sau khi sửa (cùng nhịp đầu vào, cùng golden, đều khớp từng bit).
 Đối chiếu với mô hình dùng công thức $\delta$ theo từng ô (Mục~\ref{sec:stage}), kể cả các ô cuối nhỏ hơn: conv3 ($K=192$, $70$ ô) cho $299\,940$ chu kỳ trước khi sửa và $113\,316$ sau khi sửa, so với đo $299\,805$ và $113\,321$ (lệch $+0{,}05\,\%$ và $-0{,}004\,\%$).
 
 \begin{table}[htbp]\centering
-\caption[Chu kỳ, số ô và hiệu suất PE từng layer trước và sau khi sửa loader]{Chu kỳ, số ô và hiệu suất PE từng layer trước (18/11/2026) và sau (24/11/2026) khi sửa loader, mảng $7\times7$, 50~MHz.
+\caption[Chu kỳ, số ô và hiệu suất PE từng layer trước và sau khi sửa loader]{Chu kỳ, số ô và hiệu suất PE từng layer trước và sau khi sửa loader, mảng $7\times7$, 50~MHz.
 $\eta$ tính theo MAC của thuật toán (công thức~\eqref{eq:eta}).}\label{tab:truocsau}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -63,11 +66,13 @@ Tổng  & $1\,516\to556$ & 2\,058\,467 & 367\,091 &  & $1{,}60\to8{,}95$ & 5,6$\
 \end{tabular}
 
 \smallskip
-\footnotesize Nguồn: nhật ký chạy board ngày 18/11/2026 (\texttt{multi\_all\_20261118-165801.log}) và 24/11/2026 (\texttt{docs/baseline\_v1.md}).
+\footnotesize Nguồn: nhật ký chạy board trước khi sửa (\texttt{multi\_all\_20261118-165801.log}) và sau khi sửa (\texttt{docs/baseline\_v1.md}).
 \end{table}
 
-Tính toán một nhịp giảm từ $41{,}17$~ms xuống $7{,}34$~ms; thông lượng tăng từ $0{,}078$ lên $0{,}44$~GOPS trên đỉnh $4{,}9$~GOPS.
-conv0--conv2 hưởng lợi nhiều nhất ($4{,}2$--$7{,}3\times$) vì được cả hai sửa đổi; conv3 không có pool nên chỉ hưởng lợi từ loader ($2{,}6\times$: nạp nhanh gấp $3$ lần nhưng phần tính và $\delta$ gần như không đổi); FC chỉ hưởng lợi từ loader.
+Tính toán một nhịp giảm từ $41{,}17$~ms xuống $7{,}34$~ms, và thông lượng tăng từ $0{,}078$ lên $0{,}44$~GOPS trên đỉnh $4{,}9$~GOPS.
+conv0--conv2 hưởng lợi nhiều nhất ($4{,}2$--$7{,}3\times$) vì được cả hai sửa đổi.
+Layer conv3 không có pool nên chỉ hưởng lợi từ loader ($2{,}6\times$: nạp nhanh gấp $3$ lần nhưng phần tính và $\delta$ gần như không đổi).
+Hai layer FC cũng chỉ hưởng lợi từ loader.
 
 \subsection{Vì sao hiệu suất vẫn chỉ $\approx9\,\%$}
 Khi nạp tuần tự $1$ byte/chu kỳ, một ô tốn khoảng $K\cdot M+K+R+C+\delta$ chu kỳ với $M=\max(R,C)$, trong khi chỉ làm $R_uC_uK$ MAC.
@@ -79,22 +84,24 @@ trong đó $\mathrm{occ}$ là mức lấp đầy trung bình của mảng.
 Với $7\times7$, $M=7$ và $\mathrm{occ}\approx0{,}79$ (trung bình theo thời gian: conv0 $0{,}65$, conv1 và conv2 $0{,}78$, conv3 $0{,}84$) cho $\eta\approx9{,}9\,\%$, gần với $8{,}95\,\%$ đo được.
 Hai nguồn mất hiệu suất còn lại vì vậy rõ ràng:
 \begin{itemize}
-  \item hệ số $1/(M+1)=1/8$: nạp tốn gấp $M$ lần thời gian tính vì nạp tuần tự theo làn và không chồng với tính;
+  \item hệ số $1/(M+1)=1/8$: nạp tốn gấp $M$ lần thời gian tính vì nạp tuần tự theo làn và không chồng với tính.
   \item mức lấp đầy $\mathrm{occ}\approx0{,}79$: $6/7$ hàng ở các layer pool, và $C_{out}=16,32,64$ không chia hết cho $7$.
 \end{itemize}
 Phần $\delta$ của mỗi ô không phải hằng số mà phụ thuộc số cột dùng và số byte cần ghi ($\delta=27+2C_u+N_{\text{out}}$, đo bằng mô phỏng RTL ở Mục~\ref{sec:stage}).
 Áp công thức này lên mọi ô của conv0--conv3 thì tổng chu kỳ chỉ thấp hơn số đo board đúng bằng phần ghi vùng đệm cộng $5$ chu kỳ đóng layer ($69$, $69$, $133$ và $5$ chu kỳ cho conv0 đến conv3).
-Hai layer FC chưa được ghi mốc nên mô hình giữ cho chúng hằng số $\delta=55$ khớp từ số đo board; riêng FC1 mô hình thấp hơn đo $9{,}5\,\%$ ($2\,838$ so với $3\,137$ chu kỳ).
+Hai layer FC chưa được ghi mốc nên mô hình giữ cho chúng hằng số $\delta=55$ khớp từ số đo board, và riêng FC1 mô hình thấp hơn đo $9{,}5\,\%$ ($2\,838$ so với $3\,137$ chu kỳ).
 
 \subsection{Hướng cải tiến (phần lớn chưa thực hiện, chỉ là dự báo)}
 Mô hình cho phép dự báo các cải tiến tiếp theo mà không cần tổng hợp lại.
-Bảng~\ref{tab:duBao} là \emph{dự báo từ mô hình}, hiệu chỉnh trên đúng cấu hình $7\times7$ hiện tại ($366\,514$ chu kỳ mô hình so với $367\,091$ đo, lệch $0{,}16\,\%$); chưa có RTL hay số đo cho các dòng đọc rộng và nạp chồng tính.
+Bảng~\ref{tab:duBao} là \emph{dự báo từ mô hình}, hiệu chỉnh trên đúng cấu hình $7\times7$ hiện tại ($366\,514$ chu kỳ mô hình so với $367\,091$ đo, lệch $0{,}16\,\%$).
+Chưa có RTL hay số đo cho các dòng đọc rộng và nạp chồng tính.
 Dòng đầu của cột $6\times8$ được dự báo trước, sau đó bản $6\times8$ mới được tổng hợp và đo trên board: $347\,003$ chu kỳ, lệch $0{,}17\,\%$ so với dự báo (Mục~\ref{sec:somang}).
-Các dự báo giả định $\delta=20+R+2C_u+N_{\text{out}}$ với $R$ là số hàng của mảng; hậu xử lý $R+1$ chu kỳ ban đầu chỉ được quan sát ở $R=7$, và số đo trên bản $3\times3$ và $6\times8$ sau đó cho thấy công thức đúng từng chu kỳ ở cả $R=3$ và $R=6$.
-Các dự báo cũng giữ nguyên $\delta$ khi đổi bộ nạp; thiết kế đọc rộng hay nạp chồng tính có thể đổi độ trễ loader hoặc cho các pha chồng lên nhau.
+Các dự báo giả định $\delta=20+R+2C_u+N_{\text{out}}$ với $R$ là số hàng của mảng.
+Hậu xử lý $R+1$ chu kỳ ban đầu chỉ được quan sát ở $R=7$, và số đo trên bản $3\times3$ và $6\times8$ sau đó cho thấy công thức đúng từng chu kỳ ở cả $R=3$ và $R=6$.
+Các dự báo cũng giữ nguyên $\delta$ khi đổi bộ nạp, trong khi thiết kế đọc rộng hay nạp chồng tính có thể đổi độ trễ loader hoặc cho các pha chồng lên nhau.
 
 \begin{table}[htbp]\centering
-\caption{Dự báo số chu kỳ mỗi nhịp theo bộ nạp và hình dạng mảng (mô hình; dòng cuối là số đo).}\label{tab:duBao}
+\caption{Dự báo số chu kỳ mỗi nhịp theo bộ nạp và hình dạng mảng (mô hình, riêng dòng cuối là số đo).}\label{tab:duBao}
 \small
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -107,13 +114,15 @@ hiện tại ($1$ byte/chu kỳ, nạp rồi tính) & 366\,514 & 346\,404 \\
 \end{tabular}
 
 \smallskip
-\footnotesize Nguồn: mô hình \texttt{scripts/tile\_cycle\_model.py}, hiệu chỉnh trên số đo của mảng $7\times7$; số đo $6\times8$ ngày 28/11/2026 (\texttt{docs/quartus/6x8/}).
+\footnotesize Nguồn: mô hình \texttt{scripts/tile\_cycle\_model.py}, hiệu chỉnh trên số đo của mảng $7\times7$. Số đo bản $6\times8$ lưu trong \texttt{docs/quartus/6x8/}.
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Đọc rộng $W$ byte mỗi chu kỳ.} Vì dữ liệu lưu theo kênh cuối (channel-last) nên $K$ byte của một làn nằm liền nhau và có thể đọc $W$ byte cùng lúc; thời gian nạp giảm $W$ lần (số hạng nạp của $\tau$ trong công thức~\eqref{eq:otile} dùng $\lceil K/W\rceil$ thay cho $K$).
-  Cần sửa bộ nhớ, AGU, hai loader và FIFO từng làn; conv0 ($K=7$) không căn lề nên giữ $1$ byte.
-  \item \textbf{Nạp chồng tính.} Nạp dữ liệu ô sau trong lúc ô trước đang tính; chỉ có ích khi nạp đã ngắn lại cỡ thời gian tính, nên phải làm sau bước đọc rộng.
+  \item \textbf{Đọc rộng $W$ byte mỗi chu kỳ.} Vì dữ liệu lưu theo kênh cuối (channel-last) nên $K$ byte của một làn nằm liền nhau và có thể đọc $W$ byte cùng lúc.
+  Thời gian nạp giảm $W$ lần (số hạng nạp của $\tau$ trong công thức~\eqref{eq:otile} dùng $\lceil K/W\rceil$ thay cho $K$).
+  Cần sửa bộ nhớ, AGU, hai loader và FIFO từng làn, riêng conv0 ($K=7$) không căn lề nên giữ $1$ byte.
+  \item \textbf{Nạp chồng tính.} Nạp dữ liệu ô sau trong lúc ô trước đang tính.
+  Cách này chỉ có ích khi nạp đã ngắn lại cỡ thời gian tính, nên phải làm sau bước đọc rộng.
   Cần tách FSM của ô và để bộ điều khiển layer chạy trước một ô.
   \item \textbf{Mảng $6\times8$ thay $7\times7$.} $C_{out}=16,32,64$ chia hết cho $8$ và $T=360,180,90$ chia hết cho $6$ nên $\mathrm{occ}\approx0{,}98$, trong khi chỉ ít hơn một PE ($48$ so với $49$).
   Đây là cải tiến duy nhất đã được thử: số chu kỳ giảm $5{,}5\,\%$ nhưng bản này dùng thêm $1\,868$ LE (Mục~\ref{sec:somang}).

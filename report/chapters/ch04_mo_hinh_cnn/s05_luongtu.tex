@@ -12,7 +12,7 @@ So với số thực 32 bit, int8 giảm bộ nhớ trọng số bốn lần và
 Mọi hệ số tỉ lệ đều là luỹ thừa của 2: một số nguyên $q$ với số mũ $e$ biểu diễn giá trị $q\cdot2^{-e}$.
 Nhờ vậy việc đổi thang giữa các lớp chỉ là phép dịch bit, không cần bộ nhân hay bộ chia, và kết quả hoàn toàn xác định nên phần cứng có thể khớp từng bit với mô hình tham chiếu.
 Hình~\ref{fig:ch4-luongtu} gồm hai phần.
-Hàng trên là các bước chuyển mô hình float sang số nguyên, chỉ làm một lần trước khi triển khai; hàng dưới là phép tính mà mỗi lớp số nguyên thực hiện khi suy luận.
+Hàng trên là các bước chuyển mô hình float sang số nguyên, chỉ làm một lần trước khi triển khai, còn hàng dưới là phép tính mà mỗi lớp số nguyên thực hiện khi suy luận.
 
 \begin{figure}[htbp]
   \centering
@@ -38,7 +38,7 @@ Sau bước này, phần cứng không phải thực hiện chuẩn hoá theo l�
 \subsection{Lượng tử trọng số và kích hoạt}
 
 Trọng số của mỗi kênh ra $c$ được lượng tử với số mũ riêng $k_c$.
-Lượng tử theo kênh cần thiết vì sau khi gộp chuẩn hoá theo lô, độ lớn trọng số giữa các kênh có thể chênh nhau nhiều lần; một thang chung sẽ làm các kênh có trọng số nhỏ mất gần hết độ phân giải.
+Lượng tử theo kênh cần thiết vì sau khi gộp chuẩn hoá theo lô, độ lớn trọng số giữa các kênh có thể chênh nhau nhiều lần, và một thang chung sẽ làm các kênh có trọng số nhỏ mất gần hết độ phân giải.
 Kích hoạt dùng một số mũ chung cho mỗi lớp, được chọn sao cho giá trị lớn nhất quan sát trên dữ liệu huấn luyện vẫn nằm trong khoảng $\pm127$.
 Mỗi kênh ra được tính bằng
 \begin{equation}
@@ -48,7 +48,8 @@ Mỗi kênh ra được tính bằng
 \end{equation}
 trong đó $b_q$ là bias int32 và $s$ là lượng dịch.
 Công thức được suy ra trực tiếp từ quy ước $q\cdot2^{-e}$.
-Trọng số có thang $2^{-k_c}$ và đầu vào có thang $2^{-a_{in}}$, nên mỗi tích và cả tổng $acc$ có thang $2^{-(k_c+a_{in})}$; bias được lượng tử ở đúng thang này để cộng thẳng vào bộ tích luỹ.
+Trọng số có thang $2^{-k_c}$ và đầu vào có thang $2^{-a_{in}}$, nên mỗi tích và cả tổng $acc$ có thang $2^{-(k_c+a_{in})}$.
+Bias được lượng tử ở đúng thang này để cộng thẳng vào bộ tích luỹ.
 Lớp sau cần đầu vào ở thang $2^{-a_{out}}$, nên phải chia $acc$ cho $2^{k_c+a_{in}-a_{out}}=2^{s}$, và chia cho luỹ thừa 2 chính là dịch phải $s$ bit.
 Số hạng $2^{s-1}$ bằng một nửa số chia, cộng vào trước khi dịch để làm tròn về số gần nhất thay vì cắt bỏ phần lẻ.
 Phép kẹp về đoạn $[0,127]$ có cận dưới 0 chính là hàm ReLU $\max(0,\cdot)$ và cận trên 127 là giới hạn của int8.

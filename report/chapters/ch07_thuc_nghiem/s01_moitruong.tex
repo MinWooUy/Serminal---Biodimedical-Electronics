@@ -13,13 +13,13 @@ Bảng~\ref{tab:moitruong} liệt kê cấu hình dùng cho các số đo trong 
 \toprule
 Thành phần & Cấu hình \\ \midrule
 Board & DE10-Lite, MAX~10 10M50DAF484C7G ($49\,760$ phần tử logic) \\
-Cấu hình RTL & mảng PE $7\times7$, $50$~MHz; UART $1{,}5$~Mbaud 8N1; ifmap $2\times4\,096$~B, trọng số $2\times16\,384$~B; \texttt{INFO} features \texttt{0x3F} \\
-Bitstream & \texttt{cnn1d.sof} ngày 21/11/2026, SHA-256 \texttt{6f4c3b6a}\ldots\texttt{c21168} \\
+Cấu hình RTL & mảng PE $7\times7$, $50$~MHz, UART $1{,}5$~Mbaud 8N1, ifmap $2\times4\,096$~B, trọng số $2\times16\,384$~B, \texttt{INFO} features \texttt{0x3F} \\
+Bitstream & \texttt{cnn1d.sof} bản $7\times7$, SHA-256 \texttt{6f4c3b6a}\ldots\texttt{c21168} \\
 Tổng hợp, phân tích & Quartus Prime Lite 18.1.0 (Build 625), mô hình thời gian và công suất \emph{Final} \\
 Mô phỏng & ModelSim ALTERA Starter Edition 10.5b \\
-Mô hình & CNN Lite int8: $23\,408$~B trọng số, $212$ bias; \texttt{weights.h} SHA-256 \texttt{1c84f26b}\ldots\texttt{56d0032e} \\
+Mô hình & CNN Lite int8: $23\,408$~B trọng số, $212$ bias, \texttt{weights.h} SHA-256 \texttt{1c84f26b}\ldots\texttt{56d0032e} \\
 Golden & $8$ đoạn tín hiệu, $1\,306$ nhịp, thuộc tập DS1 \\
-Phần mềm host & Python, PyTorch; mô hình số nguyên làm chuẩn so sánh \\ \bottomrule
+Phần mềm host & Python, PyTorch, mô hình số nguyên làm chuẩn so sánh \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -32,5 +32,5 @@ Phần mềm host & Python, PyTorch; mô hình số nguyên làm chuẩn so sán
   Giá trị này phụ thuộc cả host và bộ chuyển USB--UART.
   \item \textbf{Khớp từng bit} (bit-exact) kiểm bằng cách so bốn logit và nhãn của board với golden ở từng nhịp, cùng mã CRC-32 tích luỹ của từng đoạn (Mục~\ref{sec:bitexact}).
   \item \textbf{Độ chính xác phân loại} đánh giá liên bệnh nhân: huấn luyện trên DS1, kiểm tra trên DS2 \emph{một lần duy nhất} (Chương~\ref{ch:cnn}).
-  \item \textbf{Tài nguyên và định thời} lấy từ báo cáo Fitter và Timing Analyzer của Quartus; \textbf{công suất} là ước lượng của Quartus Power Analyzer, không phải số đo.
+  \item \textbf{Tài nguyên và định thời} lấy từ báo cáo Fitter và Timing Analyzer của Quartus, còn \textbf{công suất} là ước lượng của Quartus Power Analyzer, không phải số đo.
 \end{itemize}

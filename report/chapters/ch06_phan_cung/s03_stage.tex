@@ -35,7 +35,8 @@ Mỗi \emph{làn} (lane) là một hàng PE (với ifmap) hoặc một cột PE 
 cho cửa sổ $n$ của ifmap, với trọng số, $\mathrm{addr}=\texttt{w\_base}+c\cdot K+k$ cho bộ lọc $c$.
 Kèm theo mỗi địa chỉ là các cờ \texttt{valid}, \texttt{k\_first}, \texttt{k\_last}, \texttt{window\_first}, \texttt{window\_last}, chỉ số trải phẳng $k=j\cdot C_{in}+i$ (Mục~\ref{sec:anhxa}) đã gộp sẵn nên AGU chỉ cần một bộ đếm.
 
-\textbf{Loader (pipeline $1$ byte/chu kỳ).} Ở chu kỳ $n$, loader phát lệnh đọc SRAM và cho AGU tiến một bước; ở chu kỳ $n+1$ SRAM (đọc đồng bộ, trễ một chu kỳ) trả byte và loader ghi thẳng vào FIFO của làn tương ứng.
+\textbf{Loader (pipeline $1$ byte/chu kỳ).} Ở chu kỳ $n$, loader phát lệnh đọc SRAM và cho AGU tiến một bước.
+Ở chu kỳ $n+1$ SRAM (đọc đồng bộ, trễ một chu kỳ) trả byte và loader ghi thẳng vào FIFO của làn tương ứng.
 Nếu FIFO của làn đó đầy, byte đang trên đường được giữ trong một thanh ghi đệm (skid buffer) và loader ngừng phát lệnh đọc mới cho đến khi ghi được. Thứ tự $k$ vì thế không bị đảo và không mất dữ liệu.
 Tại mọi thời điểm có tối đa một byte đang trên đường \emph{hoặc} một byte trong thanh ghi đệm, không bao giờ cả hai.
 Làn được nạp lần lượt: hết $K$ byte của làn $0$ rồi sang làn $1$, \dots, nên nạp ifmap mất $R_u\cdot K$ chu kỳ và nạp trọng số mất $C_u\cdot K$ chu kỳ.
@@ -114,17 +115,17 @@ Cộng các stage cho một ô nạp xong mới tính (như thiết kế hiện 
 trong đó $\delta$ gom các chu kỳ cố định còn lại của một ô (nạp bias, xả, hậu xử lý, ghi, bắt tay, đổi trạng thái).
 Với $N_{\text{out}}$ là số byte bộ ghi ghi cho một ô ($R_uC_u$ khi không pool, $R_uC_u/2$ khi có pool), $\delta$ gồm:
 \begin{itemize}
-  \item nạp: $6$ chu kỳ trễ của loader và FIFO ngoài $K\cdot\max(R_u,C_u)$;
-  \item phát xung khởi động lõi (\texttt{S\_CORE\_START}): $1$;
-  \item nạp bias (\texttt{S\_LOAD}, \texttt{S\_PRE\_KICK}, \texttt{S\_PRE\_WAIT}): $C_u+5$;
-  \item tính: $3$ chu kỳ ngoài $K+R_u+C_u$;
-  \item xả chuỗi thanh ghi bóng: $C_u+1$;
-  \item hậu xử lý: $8=R+1$ với mảng $R=7$ hàng;
-  \item ghi: $N_{\text{out}}+1$, tức một byte mỗi chu kỳ;
+  \item nạp: $6$ chu kỳ trễ của loader và FIFO ngoài $K\cdot\max(R_u,C_u)$,
+  \item phát xung khởi động lõi (\texttt{S\_CORE\_START}): $1$,
+  \item nạp bias (\texttt{S\_LOAD}, \texttt{S\_PRE\_KICK}, \texttt{S\_PRE\_WAIT}): $C_u+5$,
+  \item tính: $3$ chu kỳ ngoài $K+R_u+C_u$,
+  \item xả chuỗi thanh ghi bóng: $C_u+1$,
+  \item hậu xử lý: $8=R+1$ với mảng $R=7$ hàng,
+  \item ghi: $N_{\text{out}}+1$, tức một byte mỗi chu kỳ,
   \item bắt tay \texttt{commit} và phát ô kế tiếp: $1+1$.
 \end{itemize}
 Cộng lại $\delta=27+2C_u+N_{\text{out}}$.
-Ô $6\times7$ của conv0 ($N_{\text{out}}=21$) cho $\delta=62$ và ô $6\times2$ ($N_{\text{out}}=6$) cho $\delta=37$, đúng bằng đo.
+Ô $6\times7$ của conv0 ($N_{\text{out}}=21$) cho $\delta=62$ và ô $6\times2$ ($N_{\text{out}}=6$) cho $\delta=37$, đúng bằng mốc thời gian ghi được trong mô phỏng RTL (testbench \texttt{tb\_tile\_timing}, $180$ ô của conv0).
 Công thức này, áp dụng cho mọi ô của conv0--conv3, cho tổng số chu kỳ thấp hơn số đo board đúng bằng phần layer ghi vùng đệm $2\cdot\texttt{pad\_next}\cdot C_{out}$ byte (conv0 $64$, conv1 $64$, conv2 $128$, conv3 $0$) cộng $5$ chu kỳ đóng layer.
 Với mảng $R$ hàng, công thức viết thành $\delta=20+R+2C_u+N_{\text{out}}$.
 Mô hình dự báo ở Mục~\ref{sec:bandwidth} dùng công thức này cho các layer conv và giữ hằng số $55$ chu kỳ cho FC1, FC2 là hai layer chưa được ghi mốc.

@@ -1,9 +1,52 @@
+% Phu luc E  --  phu trach: Ca nhom
+% nguon: README.md (muc A--D), docs/baseline_v1.md, docs/final_ds2_results.md, docs/quartus/
 \chapter{Hướng dẫn tái lập kết quả}\label{pl:tailap}
+Phụ lục này liệt kê phiên bản công cụ, các tệp cần khớp và lệnh để chạy lại các kết quả chính của Chương~\ref{ch:thucnghiem}.
+Hướng dẫn đầy đủ (cài đặt, khác biệt giữa Windows và Linux, quy ước test) nằm trong \texttt{README.md} ở gốc kho mã.
 
-\begin{goiy}
-  \begin{itemize}
-    \item Phiên bản công cụ (Python, PyTorch, Quartus 18.1, ModelSim), commit git, SHA-256 \texttt{weights.h} và mô hình.
-    \item Lệnh chạy: kiểm tra golden (\texttt{live\_monitor.py --check all}), mô phỏng RTL, chạy board (\texttt{board\_monitor.py}, \texttt{board\_eval.py}) với cổng COM và baud.
-    \item Biên dịch bitstream: \texttt{rtl/cnn1d/cnn1d.qpf}, ràng buộc \texttt{SDC1.sdc}, nạp \texttt{.sof}.
-  \end{itemize}
-\end{goiy}
+\section*{Công cụ và tệp tham chiếu}
+\begin{table}[htbp]\centering
+\caption{Công cụ và tệp dùng để tạo các kết quả trong báo cáo.}\label{tab:tailap}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+\toprule
+Thành phần & Phiên bản hoặc giá trị \\ \midrule
+Python & 3.13, các gói \texttt{numpy}, \texttt{scipy}, \texttt{scikit-learn}, \texttt{pyserial}, \texttt{wfdb}, \texttt{pyyaml}, \texttt{torch} (bản CPU) \\
+Tổng hợp FPGA & Quartus Prime Lite 18.1.0 Build 625, thiết bị \texttt{10M50DAF484C7G} \\
+Mô phỏng RTL & ModelSim ALTERA Starter Edition 10.5b, Icarus Verilog cho một số testbench \\
+Board & DE10-Lite, xung nhịp $50$~MHz, bộ chuyển USB--UART CH340, $1{,}5$~Mbaud \\
+Trọng số & \texttt{export/weights.h}, SHA-256 \texttt{1c84f26b\ldots56d0032e} \\
+Mô hình Lite & \texttt{model.pt}, SHA-256 \texttt{32887403\ldots4027e0b8} (\texttt{docs/final\_ds2\_results.md}) \\
+Bitstream $7\times7$ & \texttt{cnn1d.sof} bản $7\times7$, SHA-256 \texttt{6f4c3b6a\ldots30c21168} \\
+Golden & $8$ đoạn, $1\,306$ nhịp trong \texttt{export/golden/} \\ \bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Mã băm của \texttt{weights.h} tính trên bản lưu trong git (xuống dòng LF): \texttt{git show HEAD:export/weights.h | sha256sum}.
+Mã băm đầy đủ của bitstream nằm trong \texttt{docs/baseline\_v1.md}, còn của bản $3\times3$ và $6\times8$ nằm trong \texttt{docs/quartus/3x3/} và \texttt{docs/quartus/6x8/}.
+\end{table}
+
+\section*{Các bước chạy lại}
+Các lệnh chạy từ thư mục gốc của kho mã, và \texttt{COM4} là ví dụ cổng nối tiếp và cần đổi theo máy.
+\begin{enumerate}
+  \item \textbf{Kiểm tra phần mềm và golden} (không cần board):\\
+  \texttt{python -m pytest tests -q}\\
+  \texttt{python scripts/live\_monitor.py --check all}\\
+  Lệnh thứ hai chạy bản xử lý từng mẫu trên cả $8$ đoạn golden và phải khớp từng bit.
+  \item \textbf{Đánh giá DS2} (Mục~\ref{sec:dochinhxac}): kết quả đã chạy một lần nằm trong \texttt{docs/final\_ds2\_results.md}.
+  Script \texttt{scripts/final\_eval\_ds2.py} chỉ chạy khi đặt biến môi trường \texttt{ECG\_ALLOW\_DS2=1}, cây mã sạch và mô hình khớp mã băm trong \texttt{export/final\_models\_manifest.json}.
+  Script này cần dữ liệu MIT-BIH tải bằng \texttt{scripts/download\_mitbih.py} và hai tham số \texttt{--final-lite}, \texttt{--final-full} trỏ tới thư mục mô hình.
+  \item \textbf{Mô phỏng RTL} (Mục~\ref{sec:mophong}), trong Git Bash tại \texttt{rtl/cnn1d}:\\
+  \texttt{sim/run\_tb.sh all}\\
+  Mã thoát $0$ khi mọi testbench đạt.
+  \item \textbf{Biên dịch bitstream:} tạo dự án Quartus với thiết bị trên, tệp nguồn theo \texttt{rtl/cnn1d/filelist.f}, top \texttt{de10\_lite\_top}, ràng buộc \texttt{rtl/cnn1d/SDC1.sdc} và gán chân theo Phụ lục~\ref{pl:taiguyen}.
+  Kích thước mảng đặt bằng \texttt{ARRAY\_ROWS}, \texttt{ARRAY\_COLS} trong \texttt{de10\_lite\_top.v}.
+  Tệp dự án \texttt{.qpf}, \texttt{.qsf} không nằm trong kho mã.
+  \item \textbf{Kiểm chứng trên board} (Mục~\ref{sec:bitexact}), sau khi nạp bitstream:\\
+  \texttt{python scripts/board\_monitor.py --serial COM4 --resident --check all}\\
+  \texttt{python scripts/board\_compare.py --record 208 --serial COM4}
+  \item \textbf{Chu kỳ từng layer} (Mục~\ref{sec:hieunang} và~\ref{sec:somang}):\\
+  \texttt{python host/ecg\_layer\_host\_pc.py COM4 --baud 1500000 --record rec101\_93600 --beat 0}\\
+  Lệnh này lưu nhật ký byte UART vào \texttt{results/hardware\_logs/}, và có thể kiểm lại nhật ký đó bằng \texttt{python scripts/raw\_log\_check.py <tệp .raw.log>}.
+  \item \textbf{Mô hình chu kỳ} (Mục~\ref{sec:bandwidth}): \texttt{python scripts/tile\_cycle\_model.py --shape 6x8}.
+\end{enumerate}

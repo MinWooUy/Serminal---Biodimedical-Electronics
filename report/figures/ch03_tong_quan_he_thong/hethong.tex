@@ -1,0 +1,32 @@
+% Hinh fig:hethong (Chuong 3): kien truc tong the. Ve bang TikZ, \input tu s02_kientruc.tex.
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2mm]},
+  blk/.style={draw, thick, rounded corners=1pt, align=center, minimum height=10mm, inner sep=3pt, fill=white},
+  acc/.style={blk, fill=blue!6, draw=blue!50!black},
+  frm/.style={draw, dashed, gray, rounded corners=2pt, inner sep=7pt},
+  lbl/.style={font=\scriptsize\bfseries, text=gray!70!black}]
+  % Host
+  \node[blk, text width=3.6cm] (det) {Nhánh phát hiện\\Pan--Tompkins, đỉnh R};
+  \node[blk, text width=3.6cm, below=0.7cm of det] (shp) {Nhánh hình dạng\\lọc $0{,}5$--$40$~Hz,\\cửa sổ $360$ mẫu, chuẩn hoá};
+  \node[blk, text width=2.2cm, right=0.6cm of det] (rr) {Đặc trưng\\bốn giá trị RR};
+  \node[blk, text width=2.2cm, right=0.6cm of shp] (prog) {Chương trình\\host, CRC-16};
+  \node[frm, fit=(det)(shp)(rr)(prog), label={[lbl]above:MÁY TÍNH (HOST)}] (host) {};
+  % Nguon
+  \node[blk, text width=1.9cm, left=0.9cm of host.west, anchor=east] (db) {MIT-BIH\\mẫu ADC\\$11$ bit, $360$~Hz};
+  % FPGA
+  \node[blk, text width=3.5cm, right=1.9cm of prog, yshift=1.2cm] (uart) {UART, kiểm CRC\\{\scriptsize\texttt{uart\_crc\_top}}};
+  \node[blk, text width=3.5cm, below=0.45cm of uart] (ctrl) {Bộ điều khiển lệnh\\{\scriptsize\texttt{layer\_cmd\_controller}}};
+  \node[acc, text width=3.5cm, below=0.45cm of ctrl] (acc) {Bộ tăng tốc: mảng PE,\\bộ nhớ trên chip};
+  \node[frm, fit=(uart)(ctrl)(acc), label={[lbl]above:FPGA MAX~10, $50$~MHz}] (fpga) {};
+  % Mui ten
+  \draw[->] (db.east) -- ++(0.35,0) |- (det.west);
+  \draw[->] (db.east) -- ++(0.35,0) |- (shp.west);
+  \draw[->] (det.south) -- node[right, font=\scriptsize]{vị trí R} (shp.north);
+  \draw[->] (det.east) -- (rr.west);
+  \draw[->] (shp.east) -- (prog.west);
+  \draw[->] (rr.south) -- (prog.north);
+  \draw[->, very thick] ([yshift=1.5mm]prog.east) -- node[above, font=\scriptsize]{lệnh, dữ liệu} ([yshift=1.5mm]prog.east -| fpga.west);
+  \draw[<-, very thick] ([yshift=-1.5mm]prog.east) -- node[below, font=\scriptsize, align=center]{logit, nhãn\\(UART $1{,}5$~Mbaud)} ([yshift=-1.5mm]prog.east -| fpga.west);
+  \draw[<->] (uart) -- (ctrl);
+  \draw[<->] (ctrl) -- (acc);
+\end{tikzpicture}

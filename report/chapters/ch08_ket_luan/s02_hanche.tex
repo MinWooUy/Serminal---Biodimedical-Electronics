@@ -1,5 +1,13 @@
 % Muc 8.2  --  phu trach: xem report/PHANCONG.md
+% nguon: Muc 7.7 (sec:banluan), Muc 6.8 (sec:bandwidth)
 \section{Hạn chế}\label{sec:hanche}
-\begin{goiy}
-  Băng thông nạp và hiệu suất PE thấp; lớp S còn yếu; tiền xử lý còn ở PC; chưa đo lại thời gian trên board sau khi sửa loader; chỉ một cơ sở dữ liệu một kênh.
-\end{goiy}
+Các hạn chế chính được tóm tắt dưới đây, còn phân tích chi tiết và các yếu tố có thể làm sai lệch kết luận nằm ở Mục~\ref{sec:banluan}.
+\begin{itemize}
+  \item \textbf{Hiệu suất sử dụng PE thấp} (khoảng $9\,\%$ với mảng $7\times7$), vì mỗi ô phải nạp xong mới tính và dữ liệu được nạp tuần tự theo làn (Mục~\ref{sec:bandwidth}).
+  \item \textbf{Đường UART chi phối thời gian mỗi nhịp:} $7{,}34$~ms tính toán chỉ chiếm cỡ $7\,\%$ của khoảng $0{,}1$~s mỗi nhịp, phần còn lại là độ trễ khứ hồi của nhiều gói nhỏ theo kiểu gửi rồi chờ.
+  \item \textbf{Tiền xử lý vẫn chạy trên máy tính} (lọc, phát hiện đỉnh R, chuẩn hoá), nên hệ thống chưa hoạt động độc lập.
+  \item \textbf{Nhịp S còn yếu và nhịp F gần như không được nhận đúng trên DS2:} +P của lớp S khoảng $41\,\%$, phần lớn báo sai đến từ nhịp N.
+  \item \textbf{Công suất chỉ là ước lượng của Quartus} ($332$~mW, độ tin cậy thấp), chưa đo trên board.
+  \item \textbf{Bản $7\times7$ gần chạm giới hạn chip:} $83\,\%$ LE và độ dư setup chỉ $+0{,}082$~ns, nên khó thêm logic mà không phải thu nhỏ mảng.
+  \item \textbf{Phạm vi kiểm chứng:} bản $6\times8$ mới được kiểm trên một nhịp, bản $3\times3$ trên một nhịp golden và bản ghi 208, và toàn bộ đánh giá dùng một cơ sở dữ liệu và một kênh tín hiệu.
+\end{itemize}

@@ -4,7 +4,7 @@
 \subsection{Thời gian tính toán}
 Một nhịp cần $367\,091$ chu kỳ, tức $7{,}34$~ms ở $50$~MHz, không gồm UART (đo trên board, hai lần chạy cho kết quả trùng nhau).
 Trước khi sửa loader con số này là $2\,058\,467$ chu kỳ ($41{,}17$~ms).
-Hình~\ref{fig:chukyl} cho phân bố theo layer; ba layer conv1--conv3 chiếm phần lớn thời gian.
+Hình~\ref{fig:chukyl} cho phân bố theo layer, trong đó ba layer conv1--conv3 chiếm phần lớn thời gian.
 
 \begin{figure}[htbp]\centering
   \includegraphics[width=0.92\textwidth]{ch07_thuc_nghiem/chukyl}
@@ -12,7 +12,7 @@ Hình~\ref{fig:chukyl} cho phân bố theo layer; ba layer conv1--conv3 chiếm 
 \end{figure}
 
 Thông lượng tương ứng là $0{,}44$~GOPS trên mức đỉnh $4{,}9$~GOPS, tức hiệu suất sử dụng PE khoảng $9\,\%$ (trước khi sửa: $1{,}6\,\%$), tính với $1\,609\,344$ phép nhân--cộng của thuật toán mỗi nhịp.
-Nguyên nhân của hiệu suất thấp và hai sửa đổi đã làm được phân tích ở Mục~\ref{sec:bandwidth}; số chu kỳ từng layer và số ô nằm ở Bảng~\ref{tab:truocsau}.
+Nguyên nhân của hiệu suất thấp và hai sửa đổi đã làm được phân tích ở Mục~\ref{sec:bandwidth}, còn số chu kỳ từng layer và số ô nằm ở Bảng~\ref{tab:truocsau}.
 Hai sửa đổi (loader và số hàng của layer pool) được đưa vào cùng một bitstream nên chưa tách được đóng góp của từng sửa đổi bằng số đo.
 
 \subsection{Đường truyền UART}
@@ -22,7 +22,7 @@ Khi toàn bộ mô hình được nạp sẵn một lần vào bộ nhớ trọn
 Đây là một chế độ cấu hình của host (cờ \texttt{--resident}, dùng \texttt{w\_base}/\texttt{b\_base}), không mặc định bật.
 
 \begin{table}[htbp]\centering
-\caption{Đường truyền mỗi nhịp ở $1{,}5$~Mbaud (đo ở host, ngày 24/11/2026).}\label{tab:uartnhip}
+\caption{Đường truyền mỗi nhịp ở $1{,}5$~Mbaud (đo ở host).}\label{tab:uartnhip}
 \small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -33,7 +33,7 @@ nạp mô hình một lần: lần nạp đầu & 194 & 26\,195 & $0{,}88$~s \\ 
 \end{tabular}
 
 \smallskip
-\footnotesize Số gói và byte đo trên $6$ nhịp; thời gian $0{,}10$~s mỗi nhịp đo trên cả $1\,306$ nhịp golden.
+\footnotesize Số gói và byte đo trên $6$ nhịp, còn thời gian $0{,}10$~s mỗi nhịp đo trên cả $1\,306$ nhịp golden.
 \end{table}
 
 Riêng việc đẩy $954$ byte qua đường $1{,}5$~Mbaud 8N1 chỉ tốn cỡ $6$~ms.
@@ -43,14 +43,15 @@ Thời gian đường truyền cũng thay đổi theo chương trình host: khi 
 % nguon: results/2026-11-24_a5fb3f12_board_compare/log.txt
 
 \textbf{So với nhịp tim.}
-Với chu kỳ tim cỡ $0{,}6$--$1$~s, chế độ nạp một lần (cả tính toán lẫn đường truyền) xử lý kịp trong một chu kỳ tim; chế độ gửi lại trọng số ($\approx1$~s) thì không bảo đảm.
-Độ trễ từ đỉnh R đến nhãn còn gồm thời gian chờ đỉnh R kế tiếp và chờ đủ cửa sổ mẫu; đo trên $8$ đoạn golden, mức lớn nhất là $1{,}1$--$2{,}4$~s tuỳ đoạn, và thành phần này chưa được phân rã.
+Với chu kỳ tim cỡ $0{,}6$--$1$~s, chế độ nạp một lần (cả tính toán lẫn đường truyền) xử lý kịp trong một chu kỳ tim, còn chế độ gửi lại trọng số ($\approx1$~s) thì không bảo đảm.
+Độ trễ từ đỉnh R đến nhãn còn gồm thời gian chờ đỉnh R kế tiếp và chờ đủ cửa sổ mẫu.
+Đo trên $8$ đoạn golden, mức lớn nhất là $1{,}1$--$2{,}4$~s tuỳ đoạn, và thành phần này chưa được phân rã.
 
 \subsection{Công suất và năng lượng}
 Công suất trong Bảng~\ref{tab:congsuat} là \emph{ước lượng} của Quartus Power Analyzer, độ tin cậy \textbf{thấp}: không có tệp hoạt động chuyển mạch (switching activity) từ mô phỏng, nên công cụ giả định tỉ lệ đảo trạng thái (toggle rate) mặc định $12{,}5\,\%$ cho mọi tín hiệu.
 
 \begin{table}[htbp]\centering
-\caption{Công suất ước lượng ở $50$~MHz (24/11/2026).}\label{tab:congsuat}
+\caption{Công suất ước lượng ở $50$~MHz.}\label{tab:congsuat}
 \small
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -68,4 +69,4 @@ Tổng & 332{,}17 \\ \bottomrule
 Nếu tính trên thời gian tính toán $7{,}34$~ms, năng lượng ước lượng là $2{,}44$~mJ mỗi nhịp (riêng phần động $1{,}71$~mJ), tương ứng khoảng $1{,}3$~GOPS/W (phần động $1{,}9$).
 Định nghĩa này phải đi kèm con số: thiết kế không có cơ chế tắt xung nhịp (clock gating), công suất gần như không đổi giữa các nhịp, nên nếu tính trên cả chu kỳ $0{,}1$~s của một nhịp thì năng lượng là cỡ $33$~mJ.
 Để tham khảo, \cite{liu2023fully} báo cáo $67{,}74$~mW và $63{,}48$~GOPS/W ở $50$~MHz trên Cyclone~V.
-Công suất ước lượng của thiết kế này cao hơn khoảng năm lần; hai kết quả khác chip, khác cách đo và khác kiến trúc nên không dùng để kết luận hơn kém.
+Công suất ước lượng của thiết kế này cao hơn khoảng năm lần, nhưng hai kết quả khác chip, khác cách đo và khác kiến trúc nên không dùng để kết luận hơn kém.

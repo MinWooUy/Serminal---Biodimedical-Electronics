@@ -2,20 +2,22 @@
 % nguon: docs/cnn_explained.md §1; NHATKY.md cua repo 1DCNN (Full 668 228 tham so)
 \section{Kiến trúc CNN Lite}\label{sec:cnnlite}
 
-Mô hình triển khai là một mạng nơ-ron tích chập một chiều~\cite{kiranyaz2016realtime}, gọi là CNN Lite, nhận hai đầu vào $z_q$ và $\mathrm{rr}_q$ của khối trích xuất đặc trưng; Hình~\ref{fig:ch4-kientruc} trình bày các khối của mạng.
+Mô hình triển khai là một mạng nơ-ron tích chập một chiều~\cite{kiranyaz2016realtime}, gọi là CNN Lite, nhận hai đầu vào $z_q$ và $\mathrm{rr}_q$ của khối trích xuất đặc trưng.
+Hình~\ref{fig:ch4-kientruc} trình bày các khối của mạng.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{ch04_mo_hinh_cnn/khoi_cnn}
-  \caption{Các khối của mạng CNN Lite; kích thước ghi trong mỗi khối là số kênh $\times$ chiều dài đầu ra. Khối nét đứt là khối kế tiếp.}\label{fig:ch4-kientruc}
+  \caption{Các khối của mạng CNN Lite. Kích thước ghi trong mỗi khối là số kênh $\times$ chiều dài đầu ra. Khối nét đứt là khối kế tiếp.}\label{fig:ch4-kientruc}
 \end{figure}
 
 \subsection{Cấu trúc mạng}
 
-Phần trích đặc trưng gồm bốn khối, mỗi khối gồm một lớp tích chập một chiều, chuẩn hoá theo lô và hàm kích hoạt ReLU; ba khối đầu có thêm lớp gộp cực đại kích thước hai.
+Phần trích đặc trưng gồm bốn khối, mỗi khối gồm một lớp tích chập một chiều, chuẩn hoá theo lô và hàm kích hoạt ReLU, và ba khối đầu có thêm lớp gộp cực đại kích thước hai.
 Số kênh tăng dần 16, 32, 64, 64 trong khi kích thước nhân giảm dần 7, 5, 3, 3.
 Sau khối thứ tư, phép lấy trung bình toàn cục (GAP) rút gọn mỗi kênh về một giá trị, tạo thành vector 64 phần tử mô tả hình dạng nhịp.
-Vector này được ghép với bốn đặc trưng RR rồi đưa qua hai lớp kết nối đầy đủ FC1 và FC2 để cho ra bốn giá trị logit; lớp có logit lớn nhất là nhãn dự đoán.
+Vector này được ghép với bốn đặc trưng RR rồi đưa qua hai lớp kết nối đầy đủ FC1 và FC2 để cho ra bốn giá trị logit.
+Lớp có logit lớn nhất là nhãn dự đoán.
 
 \subsection{Lý do lựa chọn kiến trúc}
 
@@ -23,7 +25,8 @@ Mỗi thành phần của mạng được chọn để phù hợp với đặc �
 \begin{itemize}
   \item \textbf{Tích chập một chiều.} Các đặc điểm phân biệt nhịp như độ rộng QRS, độ dốc sườn hay hình dạng sóng T đều là mẫu hình cục bộ theo thời gian.
   Một bộ lọc tích chập dùng chung trọng số trên mọi vị trí nên nhận ra cùng một mẫu hình dù nó lệch vài mẫu, với số tham số nhỏ hơn nhiều so với lớp kết nối đầy đủ.
-  \item \textbf{Nhân lớn ở đầu, nhỏ dần về sau.} Nhân 7 ở khối đầu bắt được sườn QRS trên tín hiệu gốc; sau mỗi lần gộp, một mẫu ở khối sau đại diện cho đoạn tín hiệu dài hơn nên nhân 3 là đủ.
+  \item \textbf{Nhân lớn ở đầu, nhỏ dần về sau.} Nhân 7 ở khối đầu bắt được sườn QRS trên tín hiệu gốc.
+  Sau mỗi lần gộp, một mẫu ở khối sau đại diện cho đoạn tín hiệu dài hơn nên nhân 3 là đủ.
   Trường nhìn của một vị trí ở khối thứ tư là 46 mẫu, khoảng 128\,ms, xấp xỉ độ rộng một phức bộ QRS.
   \item \textbf{Gộp cực đại.} Giảm một nửa chiều dài sau mỗi khối, giảm khối lượng tính toán của các khối sau và giữ lại phản hồi mạnh nhất trong mỗi cặp mẫu.
   \item \textbf{Lấy trung bình toàn cục.} Thay cho việc làm phẳng 64$\times$45 giá trị, GAP chỉ giữ 64 giá trị nên lớp FC1 nhỏ hơn khoảng 45 lần và mạng ít bị phụ thuộc vào vị trí chính xác của đặc trưng trong cửa sổ.
@@ -56,7 +59,8 @@ Vì vậy bộ tăng tốc ở Chương~\ref{ch:phancung} tập trung vào phép
 \end{table}
 
 Để có mốc so sánh, đề tài huấn luyện thêm một mạng lớn hơn, CNN Full, có cùng cấu trúc nhưng số kênh 64, 128, 256, 512 và 668\,228 tham số.
-Với khoảng 24 nghìn tham số, CNN Lite sau lượng tử hoá chỉ cần khoảng 24\,KB bộ nhớ, đủ để lưu toàn bộ trong bộ nhớ trên chip của FPGA MAX~10; CNN Full lớn hơn khoảng 28 lần và không đáp ứng được ràng buộc này.
+Với khoảng 24 nghìn tham số, CNN Lite sau lượng tử hoá chỉ cần khoảng 24\,KB bộ nhớ, đủ để lưu toàn bộ trong bộ nhớ trên chip của FPGA MAX~10.
+CNN Full lớn hơn khoảng 28 lần và không đáp ứng được ràng buộc này.
 Mục~\ref{sec:huanluyen} cho thấy hai mạng đạt độ chính xác tương đương trên kiểm định chéo DS1.
 
 \subsection{Hoạt động của mạng trên một nhịp}

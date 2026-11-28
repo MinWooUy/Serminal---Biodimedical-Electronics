@@ -1,8 +1,9 @@
 % Muc 5.3  --  phu trach: Dung (xem report/PHANCONG.md)
 % nguon: rtl/cnn1d/top/layer_cmd_controller.v, report/appendices/pl_a_bo_lenh.tex, python/link/proto_layer.py
 \section{Bộ lệnh}\label{sec:bolenh}
-Bộ tăng tốc nhận lệnh ở mức layer: host nạp dữ liệu, cấu hình một layer, rồi ra lệnh chạy; việc chia layer thành các ô tính toán do phần cứng tự đảm nhiệm.
-Các lệnh được tóm tắt trong Bảng~\ref{tab:lenh}; quy cách từng trường được trình bày ở Phụ lục~\ref{pl:bolenh}.
+Bộ tăng tốc nhận lệnh ở mức layer: host nạp dữ liệu, cấu hình một layer, rồi ra lệnh chạy.
+Việc chia layer thành các ô tính toán do phần cứng tự đảm nhiệm.
+Các lệnh được tóm tắt trong Bảng~\ref{tab:lenh}, còn quy cách từng trường được trình bày ở Phụ lục~\ref{pl:bolenh}.
 
 \begin{table}[htbp]\centering
 \caption{Bộ lệnh điều khiển bộ tăng tốc.}\label{tab:lenh}
@@ -25,19 +26,21 @@ Mã & Lệnh & Tham số & Phản hồi & Tác dụng \\ \midrule
 
 \textbf{Nạp dữ liệu và đổi bank.}
 \texttt{WRITE\_X}, \texttt{WRITE\_W}, \texttt{WRITE\_BIAS} và \texttt{WRITE\_SHIFT} ghi dữ liệu vào ifmap, trọng số, bộ nhớ bias và bảng hệ số dịch.
-Dữ liệu ifmap và trọng số luôn được ghi vào \emph{bank ghi} của bộ đệm ping-pong; lệnh \texttt{SWAP} đổi vai hai bank để dữ liệu vừa ghi trở thành bank đọc.
+Dữ liệu ifmap và trọng số luôn được ghi vào \emph{bank ghi} của bộ đệm ping-pong.
+Lệnh \texttt{SWAP} đổi vai hai bank để dữ liệu vừa ghi trở thành bank đọc.
 
 \textbf{Cấu hình và chạy layer.}
 Lệnh \texttt{CONFIG} truyền hình học của layer (số vị trí đầu ra, số kênh ra, độ dài cửa sổ, bước trượt) cùng các tuỳ chọn \texttt{pool}, \texttt{gap} và \texttt{pad\_next}.
 Phần mở rộng của \texttt{CONFIG} gồm byte cờ \texttt{flags} và hai địa chỉ gốc \texttt{w\_base}, \texttt{b\_base} của trọng số và bias.
 Bốn cờ trong \texttt{flags} cho phép hai lớp kết nối đầy đủ (Fully Connected, FC) chạy trên cùng mảng phần tử xử lý (Processing Element, PE) như một layer tích chập (Mục~\ref{sec:anhxa}):
 \begin{itemize}
-  \item \texttt{out\_int32}: xuất kết quả dạng số nguyên $32$~bit thay vì lượng tử hoá về $8$~bit;
-  \item \texttt{argmax}: ghi thêm chỉ số kênh có giá trị lớn nhất;
-  \item \texttt{row\_combine}: ghép kết quả của ba hàng PE thành một đầu ra;
+  \item \texttt{out\_int32}: xuất kết quả dạng số nguyên $32$~bit thay vì lượng tử hoá về $8$~bit.
+  \item \texttt{argmax}: ghi thêm chỉ số kênh có giá trị lớn nhất.
+  \item \texttt{row\_combine}: ghép kết quả của ba hàng PE thành một đầu ra.
   \item \texttt{gap\_in}: lấy đầu vào từ bộ nhớ GAP của layer trước.
 \end{itemize}
-Bộ điều khiển kiểm tra tính hợp lệ của tham số và tổ hợp cờ trước khi chốt cấu hình; cấu hình sai bị từ chối bằng \texttt{NACK} mã~$2$.
+Bộ điều khiển kiểm tra tính hợp lệ của tham số và tổ hợp cờ trước khi chốt cấu hình.
+Cấu hình sai bị từ chối bằng \texttt{NACK} mã~$2$.
 Lệnh \texttt{RUN} thực thi toàn bộ layer đã cấu hình và trả về \texttt{RESULT} gồm trạng thái và số chu kỳ thực thi.
 
 \textbf{Đọc kết quả và tự khai báo phần cứng.}

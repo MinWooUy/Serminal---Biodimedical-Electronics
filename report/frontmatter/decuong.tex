@@ -1,9 +1,33 @@
 \chapter*{Đề cương chi tiết}
 \addcontentsline{toc}{chapter}{Đề cương chi tiết}
 
-\begin{goiy}
-  \begin{itemize}
-    \item Chèn đề cương chi tiết đã được duyệt (theo mẫu của khoa), tên đề tài, mục tiêu, nội dung, kế hoạch.
-    \item Đối chiếu để báo cáo cuối khớp với đề cương; nếu khác, giải thích trong \emph{Thuyết minh chỉnh sửa}.
-  \end{itemize}
-\end{goiy}
+\noindent\textbf{Tên đề tài:} Thiết kế và kiểm chứng bộ tăng tốc CNN1D phân loại nhịp ECG trên FPGA.\\
+\textbf{Tên tiếng Anh:} Design and Verification of a 1D-CNN Accelerator for ECG Beat Classification on FPGA.\\
+\textbf{Giảng viên hướng dẫn:} \dsgvhd.\\
+\textbf{Nhóm thực hiện:} Bùi Gia Huy, Nguyễn Việt Hùng, Nguyễn Ngọc Dũng, Trương Quang Long.
+
+\subsection*{Mục tiêu}
+Xây dựng một chuỗi phân loại nhịp ECG hoàn toàn bằng số nguyên, từ mẫu tín hiệu đến nhãn N/S/V/F, trong đó mạng CNN chạy trên một bộ tăng tốc tự thiết kế trên FPGA MAX~10 và cho kết quả khớp từng bit với mô hình tham chiếu trên phần mềm.
+Mô hình được đánh giá theo giao thức liên bệnh nhân trên cơ sở dữ liệu MIT-BIH Arrhythmia.
+
+\subsection*{Nội dung thực hiện}
+\begin{enumerate}
+  \item Tìm hiểu tín hiệu ECG, chuẩn phân lớp AAMI, giao thức chia dữ liệu liên bệnh nhân và các công trình liên quan.
+  \item Xây dựng chuỗi tiền xử lý số nguyên (lọc, phát hiện đỉnh R, chuẩn hoá), huấn luyện mô hình CNN và lượng tử hoá int8, sinh bộ vector chuẩn (golden).
+  \item Đặc tả và hiện thực giao thức lệnh giữa host và bộ tăng tốc qua UART.
+  \item Thiết kế RTL bộ tăng tốc tích chập 1D dùng mảng PE dạng systolic, mô phỏng từng khối và toàn hệ thống.
+  \item Tổng hợp trên kit DE10-Lite, kiểm chứng khớp từng bit trên board, đo tài nguyên, thời gian và ước lượng công suất.
+  \item Phân tích hiệu năng, cải thiện nút thắt và viết báo cáo.
+\end{enumerate}
+
+\subsection*{Phương pháp}
+Mô hình số nguyên trên phần mềm là chuẩn so sánh cho mọi khâu: mô phỏng RTL và chạy trên board đều phải cho kết quả trùng từng bit với mô hình này.
+Độ chính xác phân loại chỉ đo trên tập DS2, và DS2 chỉ chạy một lần sau khi mô hình đã đóng băng.
+
+\subsection*{Sản phẩm}
+\begin{itemize}
+  \item Mã nguồn chuỗi xử lý phần mềm, mô hình CNN Lite int8 và bộ vector golden.
+  \item Mã RTL bộ tăng tốc, testbench và bitstream cho DE10-Lite.
+  \item Chương trình host và các công cụ kiểm chứng trên board.
+  \item Báo cáo tiểu luận.
+\end{itemize}
