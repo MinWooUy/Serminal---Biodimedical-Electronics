@@ -11,7 +11,7 @@ Hai bản $3\times3$ và $6\times8$ tổng hợp từ cùng mã RTL được so 
 \small\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
- & $7\times7$ (21/11/2026) \\ \midrule
+ & $7\times7$ \\ \midrule
 Phần tử logic (LE) & 41\,353 / 49\,760 (83\,\%) \\
 Thanh ghi & 15\,697 \\
 Bit bộ nhớ & 452\,390 / 1\,677\,312 (27\,\%) \\
@@ -25,7 +25,7 @@ Tần số tối đa (85\,$^\circ$C) & 50{,}21~MHz \\
 
 \subsection{Phân bố theo khối}
 Bảng~\ref{tab:taiguyenkhoi} tách tài nguyên của bản $7\times7$ theo khối.
-Mảng PE chiếm khoảng $39\,\%$ tổng số LE; cả khối ô tính (\texttt{conv1d\_tile\_top}, gồm mảng PE, bộ quản lý tổng riêng, hậu xử lý, loader, FIFO và bộ nhớ) chiếm khoảng $66\,\%$.
+Mảng PE chiếm khoảng $39\,\%$ tổng số LE, còn cả khối ô tính (\texttt{conv1d\_tile\_top}, gồm mảng PE, bộ quản lý tổng riêng, hậu xử lý, loader, FIFO và bộ nhớ) chiếm khoảng $66\,\%$.
 
 \begin{table}[htbp]\centering
 \caption{Tài nguyên theo khối chính (Fitter, bản $7\times7$).
@@ -60,6 +60,7 @@ Chuyển phép nhân sang khối nhân nhúng có thể giải phóng LE, nhưng
 Trong $63$ khối M9K, hai bank trọng số dùng $32$, hai bank ifmap dùng $8$, các FIFO của hai feeder dùng $19$, bộ nhớ bias và hệ số dịch dùng $4$.
 
 \subsection{Định thời}
-Thiết kế đạt yêu cầu $50$~MHz ở mọi mô hình định thời: tổng độ dư âm (Total Negative Slack, TNS) bằng $0$, độ dư setup nhỏ nhất $+0{,}082$~ns (mô hình chậm $1\,200$~mV, $85\,^\circ$C), độ dư hold nhỏ nhất $+0{,}088$~ns (mô hình nhanh $0\,^\circ$C); độ dư recovery và removal đều dương.
+Thiết kế đạt yêu cầu $50$~MHz ở mọi mô hình định thời: tổng độ dư âm (Total Negative Slack, TNS) bằng $0$, độ dư setup nhỏ nhất $+0{,}082$~ns (mô hình chậm $1\,200$~mV, $85\,^\circ$C), độ dư hold nhỏ nhất $+0{,}088$~ns (mô hình nhanh $0\,^\circ$C).
+Độ dư recovery và removal đều dương.
 Với mô hình chậm ở $0\,^\circ$C, tần số tối đa là $54{,}6$~MHz.
 Độ dư setup rất mỏng, nên mọi thay đổi thêm logic vào đường dữ liệu đều phải biên dịch lại và kiểm tra định thời.

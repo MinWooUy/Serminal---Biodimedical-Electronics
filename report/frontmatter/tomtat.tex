@@ -4,7 +4,15 @@
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
 
-Theo dõi điện tâm đồ (ECG) liên tục trên thiết bị biên đòi hỏi phân loại nhịp tim chính xác, độ trễ rõ ràng và tiết kiệm tài nguyên phần cứng, song các hệ thống hiện có hiếm khi duy trì đồng nhất toàn bộ chuỗi số nguyên và kiểm chứng khớp từng bit (\emph{bit-exact}) từ dữ liệu vào đến đầu ra phần cứng. Đề tài xây dựng một tham chiếu số nguyên khớp từng bit cho bài toán phân loại nhịp ECG liên bệnh nhân theo chuẩn AAMI, kết hợp bộ tăng tốc tích chập 1D cấu hình bằng lệnh trên FPGA Altera/Intel MAX 10 và quy trình kiểm chứng đầu cuối. Hệ thống gồm chuỗi tiền xử lý số nguyên (phát hiện QRS Pan--Tompkins, lọc thông dải $0{,}5\text{--}40\text{ Hz}$ và chuẩn hoá số nguyên), mô hình \texttt{CNN Lite int8} ($\sim 24\text{ kB}$ tham số) và bộ tăng tốc dùng mảng phần tử xử lý (PE) $7\times 7$ điều khiển qua UART theo giao thức dừng-chờ với bộ lệnh \texttt{CONFIG}/\texttt{RUN}, tái sử dụng chung mảng PE cho các lớp tích chập và kết nối đầy đủ. Đánh giá liên bệnh nhân trên tập DS2 cho thấy \texttt{CNN Lite int8} đạt \emph{macro-F1} $0{,}6029$ theo phân đoạn \emph{annotation}, $0{,}5991$ theo \emph{e2e matched} và $0{,}5940$ theo \emph{e2e gross}. Trên board ở xung nhịp $50\text{ MHz}$ và UART $1{,}5\text{ Mbaud}$, hệ thống khớp \emph{bit-exact} $1\,306/1\,306$ nhịp trên 8 đoạn \emph{golden}, sử dụng $83\%$ Logic Element, đạt thời gian tính toán $7{,}34\text{ ms/nhịp}$, độ trễ đầu cuối khoảng $0{,}1\text{ s/nhịp}$ qua UART và công suất ước lượng từ Quartus khoảng $332\text{ mW}$. Nghiên cứu ưu tiên tính minh bạch, khả năng tái lập và kiểm chứng \emph{bit-exact}; các hướng tiếp theo tập trung giảm trễ UART, đo công suất thực tế, cải thiện nhận diện nhịp ngoại tâm thu trên thất và đưa tiền xử lý lên phần cứng.
+Theo dõi điện tâm đồ (ECG) liên tục trên thiết bị biên cần phân loại nhịp tim chính xác trong giới hạn về độ trễ và tài nguyên phần cứng.
+Đề tài xây dựng một chuỗi phân loại nhịp ECG hoàn toàn bằng số nguyên, từ mẫu ADC đến nhãn N/S/V/F theo chuẩn AAMI, trong đó mạng CNN chạy trên một bộ tăng tốc tích chập một chiều tự thiết kế trên FPGA MAX~10 và cho kết quả khớp từng bit với mô hình tham chiếu trên phần mềm.
+Chuỗi xử lý gồm phát hiện đỉnh R theo Pan--Tompkins, lọc thông dải $0{,}5$--$40$~Hz, chuẩn hoá số nguyên và mô hình CNN Lite int8 có khoảng $24$~KB tham số.
+Bộ tăng tốc dùng một mảng phần tử xử lý (PE) dạng systolic $7\times7$ cho cả bốn lớp tích chập và hai lớp kết nối đầy đủ, và được host điều khiển qua UART bằng các lệnh \texttt{CONFIG} và \texttt{RUN}.
+Đánh giá liên bệnh nhân trên tập DS2 cho macro-F1 $0{,}603$ khi dùng vị trí nhịp theo chú thích và $0{,}594$ khi chạy đầu--cuối với bộ phát hiện đỉnh R.
+Trên kit DE10-Lite ở $50$~MHz, kết quả khớp từng bit trên cả $1\,306$ nhịp của $8$ đoạn golden.
+Thiết kế dùng $83\,\%$ phần tử logic, tính một nhịp trong $7{,}34$~ms và mất khoảng $0{,}1$~s mỗi nhịp khi tính cả đường truyền UART $1{,}5$~Mbaud, với công suất ước lượng bằng Quartus là $332$~mW.
+Mô hình chu kỳ theo từng ô tính toán lệch dưới $0{,}2\,\%$ so với số đo ở cả ba kích thước mảng $3\times3$, $6\times8$ và $7\times7$.
+Các hướng tiếp theo gồm tăng băng thông nạp dữ liệu, giảm độ trễ đường truyền, đo công suất thực và đưa tiền xử lý xuống phần cứng.
 
 \medskip
-\noindent\textbf{Từ khoá:} ECG; phân loại nhịp tim; CNN 1D; lượng tử hoá int8; FPGA MAX 10; mảng PE $7\times 7$; UART; kiểm chứng bit-exact.
+\noindent\textbf{Từ khoá:} ECG, phân loại nhịp tim, CNN một chiều, lượng tử hoá int8, FPGA MAX~10, mảng systolic, kiểm chứng khớp từng bit.

@@ -7,5 +7,5 @@ Phần mềm phía host viết bằng Python, gồm các thành phần sau:
   \item \textbf{Giao thức} (\texttt{proto\_layer}, \texttt{LayerHost}): đóng khung gói, tính và kiểm CRC-16, ghép phản hồi theo \texttt{SEQ}, đọc \texttt{INFO} để lấy giới hạn phần cứng và tự động tách dữ liệu lớn thành nhiều khung.
   \item \textbf{Điều phối mạng} (\texttt{ecg\_layer\_host\_pc.py}, \texttt{BoardClassifier}): nạp tham số mô hình, chạy sáu layer theo trình tự ở Mục~\ref{sec:trinhtu} và đọc kết quả phân loại.
   \item \textbf{Mô hình giả lập FPGA} (\texttt{layersim}): mô phỏng ở mức byte hành vi thu khung, giải mã lệnh và tính toán của bộ tăng tốc, cho phép kiểm thử phần mềm host khi chưa có board.
-  \item \textbf{Công cụ vận hành} (\texttt{scripts/}): \texttt{layer\_board\_test} kiểm tra kết nối; \texttt{board\_monitor} hiển thị trực tiếp và kiểm tra tự động với vector chuẩn; \texttt{board\_compare} đối chiếu nhãn của FPGA với nhãn chuyên gia và mô hình số thực; \texttt{board\_eval} phân loại và đánh giá trên cả bản ghi.
+  \item \textbf{Công cụ vận hành} (\texttt{scripts/}): \texttt{layer\_board\_test} kiểm tra kết nối, \texttt{board\_monitor} hiển thị trực tiếp và kiểm tra tự động với vector chuẩn, \texttt{board\_compare} đối chiếu nhãn của FPGA với nhãn chuyên gia và mô hình số thực, còn \texttt{board\_eval} phân loại và đánh giá trên cả bản ghi.
 \end{itemize}

@@ -3,7 +3,7 @@
 \subsection{Điểm đã làm được}
 Điểm mạnh của đề tài nằm ở tính kiểm chứng hơn là ở tốc độ.
 \begin{itemize}
-  \item Kết quả trên board khớp từng bit với golden trên $1\,306$ nhịp, và nhãn khớp mô hình int8 trên cả bản ghi 208; các phép kiểm chạy lại được bằng script có sẵn.
+  \item Kết quả trên board khớp từng bit với golden trên $1\,306$ nhịp, và nhãn khớp mô hình int8 trên cả bản ghi 208, và các phép kiểm chạy lại được bằng script có sẵn.
   \item Độ chính xác đánh giá liên bệnh nhân, DS2 chỉ chạy một lần sau khi đóng băng mô hình.
   \item Một mảng PE dùng chung cho cả các layer tích chập và hai layer kết nối đầy đủ, cấu hình bằng lệnh qua UART, nên đổi kích thước layer không cần tổng hợp lại trong giới hạn của bộ nhớ.
   \item Số chu kỳ mô phỏng RTL trùng số đo trên board, nên các phân tích hiệu năng dựa trên mô phỏng có cơ sở.
@@ -14,10 +14,11 @@
 \begin{itemize}
   \item Hiệu suất sử dụng PE chỉ khoảng $9\,\%$: mỗi ô phải nạp xong mới tính, chưa tái sử dụng dữ liệu giữa các ô (Mục~\ref{sec:bandwidth}).
   \item Đường UART mất khoảng $0{,}1$~s mỗi nhịp do nhiều gói nhỏ theo kiểu gửi rồi chờ.
-  \item Ở chế độ nạp mô hình một lần, nút reset của board không xoá RAM nhưng đưa con trỏ bank về $0$; host không được báo, nên nếu reset xảy ra giữa hai nhịp, các layer có thể đọc nhầm bank trọng số mà không phát sinh lỗi giao thức.
-  Nhận định này suy từ RTL và đã thử trên mô hình phần mềm, chưa thử trên board; hiện cách xử lý là khởi động lại chương trình host để nạp lại mô hình.
-  \item Bản $7\times7$ dùng $83\,\%$ LE và độ dư setup chỉ $+0{,}082$~ns, còn rất ít chỗ để mở rộng trên chip này; bản $3\times3$ để trống hơn một nửa chip nhưng tính chậm gấp $3$ lần.
-  \item Công suất chỉ là ước lượng của công cụ ($332$~mW, độ tin cậy thấp); chưa có số đo trên board.
+  \item Ở chế độ nạp mô hình một lần, nút reset của board không xoá RAM nhưng đưa con trỏ bank về $0$, trong khi host không được báo, nên nếu reset xảy ra giữa hai nhịp, các layer có thể đọc nhầm bank trọng số mà không phát sinh lỗi giao thức.
+  Nhận định này suy từ RTL và đã thử trên mô hình phần mềm, chưa thử trên board.
+  Hiện cách xử lý là khởi động lại chương trình host để nạp lại mô hình.
+  \item Bản $7\times7$ dùng $83\,\%$ LE và độ dư setup chỉ $+0{,}082$~ns, còn rất ít chỗ để mở rộng trên chip này, trong khi bản $3\times3$ để trống hơn một nửa chip nhưng tính chậm gấp $3$ lần.
+  \item Công suất chỉ là ước lượng của công cụ ($332$~mW, độ tin cậy thấp), chưa có số đo trên board.
   \item Tiền xử lý (lọc, phát hiện đỉnh R, chuẩn hoá) vẫn chạy trên máy host.
   \item Lớp S có độ chính xác dương khoảng $41\,\%$ và lớp F không được nhận đúng trên DS2.
   \item Chỉ dùng một kênh tín hiệu và một bộ dữ liệu kiểm tra.
@@ -25,17 +26,38 @@
 
 \subsection{Các yếu tố có thể làm sai lệch kết luận}
 \begin{itemize}
-  \item \textbf{Dữ liệu kiểm chứng phần cứng thuộc DS1.} $1\,306$ nhịp golden và bản ghi 208 chỉ chứng minh phần cứng khớp phần mềm; khả năng tổng quát hoá lấy từ DS2.
+  \item \textbf{Dữ liệu kiểm chứng phần cứng thuộc DS1.} $1\,306$ nhịp golden và bản ghi 208 chỉ chứng minh phần cứng khớp phần mềm, còn khả năng tổng quát hoá lấy từ DS2.
   \item \textbf{DS2 chỉ có một lần chạy.} Điều này tránh việc chỉnh mô hình theo tập kiểm tra, nhưng cũng không cho biết độ biến thiên của kết quả trên tập đó.
   \item \textbf{So sánh Lite và Full bị trộn yếu tố} do hai mô hình khác cả dữ liệu huấn luyện (Mục~\ref{sec:dochinhxac}).
-  \item \textbf{Vị trí nhịp.} Kết quả theo chú thích cao hơn kết quả đầu--cuối; số nêu ra phải ghi rõ chế độ nào.
+  \item \textbf{Vị trí nhịp.} Kết quả theo chú thích cao hơn kết quả đầu--cuối, nên số nêu ra phải ghi rõ chế độ nào.
   \item \textbf{Thời gian đo ở host} phụ thuộc máy tính, bộ chuyển USB--UART và chương trình host, nên không lặp lại chính xác trên máy khác.
   \item \textbf{Hai sửa đổi (loader và số hàng của layer pool) áp cùng lúc,} nên mọi con số chia phần đóng góp của từng sửa đổi chỉ là ước lượng từ mô hình.
-  \item \textbf{Bản $3\times3$ và $6\times8$ mới kiểm trên ít nhịp} (một nhịp golden; riêng $3\times3$ thêm $396$ nhịp của bản ghi 208). Chênh lệch Fmax giữa các bản phụ thuộc kết quả đặt và đi dây, và chưa được thử với các hạt giống (seed) khác của Fitter.
+  \item \textbf{Bản $3\times3$ và $6\times8$ mới kiểm trên ít nhịp} (một nhịp golden, riêng $3\times3$ thêm toàn bộ $2\,946$ nhịp của bản ghi 208). Chênh lệch Fmax giữa các bản phụ thuộc kết quả đặt và đi dây, và chưa được thử với các hạt giống (seed) khác của Fitter.
 \end{itemize}
 
 \subsection{So sánh với công trình khác}
 Các công trình phân loại ECG trên phần cứng khác nhau về cách chia dữ liệu (liên bệnh nhân hay theo mẫu), tập lớp và định nghĩa độ trễ.
 Vì vậy báo cáo chỉ so khi nêu đủ ba yếu tố đó, và dùng cách nói ``cùng bậc'' hoặc ``không so trực tiếp được'' thay cho ``tốt hơn'' khi giao thức khác nhau.
 Báo cáo cũng không so độ trễ với thiết kế ánh xạ mỗi lớp thành một khối riêng, vì kiến trúc ở đây chọn dùng chung một mảng PE để đổi lấy khả năng cấu hình bằng lệnh.
-\todo{thêm bảng so sánh với 2--3 công trình (cột giao thức đánh giá, tập lớp, định nghĩa độ trễ) sau khi đọc toàn văn.}
+Bảng~\ref{tab:sosanh} đặt đề tài cạnh hai công trình đã đọc toàn văn hoặc tóm tắt (Mục~\ref{sec:lienquan}).
+
+\begin{table}[htbp]\centering
+\caption{Đặt đề tài cạnh các công trình liên quan. Các số lấy từ bài báo gốc và không so trực tiếp được vì khác giao thức.}\label{tab:sosanh}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.15\textwidth}p{0.25\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+\toprule
+ & Li và cộng sự~\cite{li2026lightweight} & Liu và cộng sự~\cite{liu2023fully} & Đề tài này \\ \midrule
+Nền tảng & Phần mềm, không có phần cứng & FPGA Cyclone~V, $50$~MHz, int8 & FPGA MAX~10, $50$~MHz, int8 \\
+Dữ liệu & MIT-BIH đã tiền xử lý sẵn, $125$~Hz & Chapman--Shaoxing, đạo trình II, bản ghi $10$~s & MIT-BIH, kênh MLII, $360$~Hz \\
+Cách chia & Theo mẫu (không tách bệnh nhân) & Theo bản ghi & Liên bệnh nhân DS1/DS2 \\
+Đối tượng phân loại & Nhịp, $5$ lớp N/S/V/F/Q & Bản ghi, $4$ loại nhịp điệu & Nhịp, $4$ lớp N/S/V/F \\
+Kết quả & Độ chính xác $0{,}9867$, macro-F1 $0{,}9254$ & macro-F1 $0{,}9205$ (int8) & macro-F1 $0{,}603$ trên DS2 \\
+Thời gian & Không báo cáo & $66\,\mu$s mỗi bản ghi & $7{,}34$~ms tính toán mỗi nhịp, khoảng $0{,}1$~s kể cả UART \\
+Công suất & Không áp dụng & $67{,}74$~mW & $332$~mW (ước lượng của Quartus) \\
+So với phần mềm & Không áp dụng & Ở mức độ chính xác & Khớp từng bit trên $1\,306$ nhịp golden \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Macro-F1 của đề tài thấp hơn hẳn hai công trình còn lại chủ yếu vì giao thức đánh giá khó hơn: DS2 gồm các bệnh nhân mô hình chưa từng thấy, trong khi phép chia theo mẫu để các nhịp của cùng một bệnh nhân nằm ở cả tập huấn luyện lẫn tập kiểm tra.
+Công trình của Liu và cộng sự phân loại nhịp điệu trên cả bản ghi $10$~s nên bài toán và thời gian xử lý không cùng đơn vị với phân loại từng nhịp.
+Điểm khác biệt mà đề tài đóng góp nằm ở dòng cuối của bảng: kết quả phần cứng được kiểm chứng khớp từng bit, không chỉ ở mức độ chính xác.

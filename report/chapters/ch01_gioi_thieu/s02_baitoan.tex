@@ -8,7 +8,7 @@ Bài toán nhận chuỗi mẫu ECG số hoá ($360\text{ Hz}$, 11 bit, kênh ML
 Các thách thức chính của bài toán gồm:
 \begin{itemize}
 	\item \textbf{Biến thiên liên bệnh nhân:} Hình thái và biên độ sóng thay đổi rõ rệt giữa các cá thể, khiến đánh giá chia tập theo bệnh nhân phản ánh sát thực tế hơn nhưng khó hơn nhiều so với chia theo mẫu hoặc bản ghi \cite{dechazal2004automatic, li2026lightweight}.
-	\item \textbf{Mất cân bằng lớp:} Nhóm nhịp bình thường chiếm đa số so với các nhóm thiểu số; trong đó nhịp ngoại tâm thu trên thất có hình thái gần giống nhịp bình thường và thường nhận diện qua thời điểm xuất hiện sớm, còn nhịp hoà mang đặc điểm trung gian giữa nhịp bình thường và nhịp ngoại tâm thu thất \cite{dechazal2004automatic, lin2017focal, li2026lightweight}.
+	\item \textbf{Mất cân bằng lớp:} Nhóm nhịp bình thường chiếm đa số so với các nhóm thiểu số. Trong các nhóm thiểu số, nhịp ngoại tâm thu trên thất có hình thái gần giống nhịp bình thường và thường nhận diện qua thời điểm xuất hiện sớm, còn nhịp hoà mang đặc điểm trung gian giữa nhịp bình thường và nhịp ngoại tâm thu thất \cite{dechazal2004automatic, lin2017focal, li2026lightweight}.
 	\item \textbf{Nhiễu và ràng buộc phần cứng:} Tín hiệu chịu nhiễu đường nền, nhiễu cơ/điện lưới và biến thiên biên độ, trong khi phần cứng biên có giới hạn về bộ nhớ, logic và độ trễ khi thực hiện phép toán số nguyên \cite{pantompkins1985realtime, jacob2018quantization, hariri2026hardware}.
 \end{itemize}
 

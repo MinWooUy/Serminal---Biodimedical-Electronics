@@ -28,6 +28,6 @@ Kiem lai (python scripts/raw_log_check.py docs/quartus/3x3/layer0-5_rec101_93600
     total 1,097,565 cycles
 
 Ban ghi 208 kem cua so hien thi (scripts/board_compare.py, mode live, --resident), 28/11/2026 16:44-16:50:
-results/2026-11-28_a5fb3f12_board_compare/ (log.txt, metrics.json): chay 396/2946 nhip roi dung,
-FPGA == int8 software 396/396, failed 0, link 0.300 s/beat (ban 7x7 ngay 24/11: 0.197 s/beat tren 2946 nhip,
+results/2026-11-28_a5fb3f12_board_compare/ (log.txt, metrics.json): chay du 2946/2946 nhip (lan chay lai, 21:26),
+FPGA == int8 software 2946/2946, failed 0, link 0.297 s/beat (ban 7x7 ngay 24/11: 0.197 s/beat tren 2946 nhip,
 results/2026-11-24_a5fb3f12_board_compare/), latency R->nhan 0.92 s, RR trung binh 0.61 s.

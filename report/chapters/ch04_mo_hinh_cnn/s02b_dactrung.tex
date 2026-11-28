@@ -9,7 +9,7 @@ Hình~\ref{fig:ch4-khoidactrung} trình bày hai nhánh của khối.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{ch04_mo_hinh_cnn/khoi_dactrung}
-  \caption{Các khâu của khối trích xuất đặc trưng: nhánh hình dạng (hàng trên) và nhánh nhịp điệu (hàng dưới); khối nét đứt là khối kế tiếp.}\label{fig:ch4-khoidactrung}
+  \caption{Các khâu của khối trích xuất đặc trưng: nhánh hình dạng (hàng trên) và nhánh nhịp điệu (hàng dưới). Khối nét đứt là khối kế tiếp.}\label{fig:ch4-khoidactrung}
 \end{figure}
 
 \subsection{Cửa sổ nhịp và chuẩn hoá z-score}
@@ -32,7 +32,9 @@ Biên độ ECG khác nhau giữa các bệnh nhân và các lần đặt điệ
   \label{eq:ch4-zscore}
 \end{equation}
 với $\lfloor\cdot\rceil$ là chia làm tròn và $\lfloor\sqrt{\cdot}\rfloor$ là căn bậc hai số nguyên.
-Hệ số 16 khớp với thang $2^{-4}$ của đầu vào mạng; số hạng $+1$ tránh chia cho 0 và ứng với $\epsilon=10^{-6}$\,mV của bản số thực; phép kẹp $\pm127$ là giới hạn int8, tương ứng khoảng $\pm7{,}9$ độ lệch chuẩn.
+Hệ số 16 khớp với thang $2^{-4}$ của đầu vào mạng.
+Số hạng $+1$ tránh chia cho 0 và ứng với $\epsilon=10^{-6}$\,mV của bản số thực.
+Phép kẹp $\pm127$ là giới hạn int8, tương ứng khoảng $\pm7{,}9$ độ lệch chuẩn.
 Hình~\ref{fig:ch4-motnhip} minh hoạ các bước trên một nhịp V.
 
 \begin{figure}[htbp]
@@ -71,7 +73,9 @@ Các đặc trưng chỉ cần thêm một khoảng RR kế tiếp, nên mỗi n
 \end{table}
 
 Theo Bảng~\ref{tab:ch4-rr}, nhịp S và V đến sớm ($\rho$ khoảng 0{,}83 và 0{,}74), và nhịp V có khoảng nghỉ bù dài phía sau.
-Nhịp F có $\rho$ gần 1, gần như không khác nhịp N về thời điểm, nên chỉ phân biệt được bằng hình dạng; đây là một lý do lớp F khó nhận diện nhất.
+Nhịp F có $\rho$ gần 1, gần như không khác nhịp N về thời điểm, nên chỉ phân biệt được bằng hình dạng.
+Đây là một lý do lớp F khó nhận diện nhất.
 
-Mỗi đặc trưng được lượng tử về int8 với thang $2^{-e_j}$, $e_j=(6,6,6,5)$, bằng một phép chia làm tròn, ví dụ $\mathrm{rr}_{q,0}=\lfloor\mathrm{RR}_{\text{trước}}\cdot2^{6}/360\rceil$; tỉ số được tính thẳng từ tổng các khoảng RR để chỉ chia một lần.
+Mỗi đặc trưng được lượng tử về int8 với thang $2^{-e_j}$, $e_j=(6,6,6,5)$, bằng một phép chia làm tròn, ví dụ $\mathrm{rr}_{q,0}=\lfloor\mathrm{RR}_{\text{trước}}\cdot2^{6}/360\rceil$.
+Tỉ số được tính thẳng từ tổng các khoảng RR để chỉ chia một lần.
 Như vậy khoảng RR có độ phân giải $1/64$\,s, tối đa khoảng 1{,}98\,s, còn tỉ số tối đa khoảng 3{,}97.

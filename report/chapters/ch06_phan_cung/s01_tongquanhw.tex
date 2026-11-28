@@ -14,18 +14,18 @@ Cách phân chia này cho phép chạy mô hình bất kỳ thoả các giới h
 Phân cấp từ đỉnh xuống, mỗi cấp một thư mục RTL:
 \begin{itemize}
   \item \texttt{de10\_lite\_top}: nối chân board.
-  Khối này đặt kích thước mảng, độ sâu các bộ nhớ, \texttt{COUT\_MAX}, xung nhịp và baud (Bảng~\ref{tab:thamso}; các tham số còn lại dùng giá trị mặc định của module), và đảo nút \texttt{KEY0} thành tín hiệu reset tích cực mức cao.
+  Khối này đặt kích thước mảng, độ sâu các bộ nhớ, \texttt{COUT\_MAX}, xung nhịp và baud (Bảng~\ref{tab:thamso}, các tham số còn lại dùng giá trị mặc định của module), và đảo nút \texttt{KEY0} thành tín hiệu reset tích cực mức cao.
   \item \texttt{ecg\_accel\_top}: gộp đường UART và lõi layer.
   \begin{itemize}
     \item \texttt{uart\_crc\_top} (\texttt{comm/}): thu nhận khung \texttt{A5 5A $|$ CMD $|$ SEQ $|$ LEN $|$ PAYLOAD $|$ CRC16}, kiểm tra dư thừa vòng (Cyclic Redundancy Check, CRC), phát khung trả lời.
     \item \texttt{layer\_core} (\texttt{top/}): giải mã lệnh và chạy layer.
     \begin{itemize}
       \item \texttt{layer\_cmd\_controller}: máy trạng thái hữu hạn (Finite State Machine, FSM) giải mã lệnh, ghi bộ nhớ, chốt cấu hình layer, đếm chu kỳ của \texttt{RUN}, trả \texttt{ACK}, \texttt{NACK} hoặc \texttt{RESULT}.
-      \item \texttt{conv1d\_layer\_top} (\texttt{conv1d/}): tự chạy trọn một layer; chứa FSM của layer, các bộ nhớ bias, hệ số dịch và GAP, và khối xử lý sau mảng PE của hai layer FC.
+      \item \texttt{conv1d\_layer\_top} (\texttt{conv1d/}): tự chạy trọn một layer, chứa FSM của layer, các bộ nhớ bias, hệ số dịch và GAP, và khối xử lý sau mảng PE của hai layer FC.
       \begin{itemize}
         \item \texttt{conv1d\_layer\_controller}: vòng lặp các ô của layer.
         \item \texttt{conv1d\_tile\_top}: xử lý một ô (tile).
-        Khối này gồm hai \texttt{tensor\_pingpong\_buffer} (ifmap và trọng số); hai cụm nạp \texttt{conv1d\_*\_feeder\_top}, mỗi cụm có một bộ nạp (loader) chứa khối sinh địa chỉ (Address Generation Unit, AGU) và một bộ cấp dữ liệu (feeder); lõi \texttt{cnn\_compute\_core} (\texttt{core/}) chứa \texttt{cnn\_control\_fsm}, \texttt{pe\_array} (các PE nằm trong \texttt{pe/}) và khối quản lý tổng riêng (Partial Sum Manager, PSM) \texttt{partial\_sum\_manager} (\texttt{psm/}); và \texttt{conv1d\_post\_process} (\texttt{post/}) lượng tử hoá kết quả của ô (bật bằng tham số \texttt{POST\_ENABLE}).
+        Khối này gồm hai \texttt{tensor\_pingpong\_buffer} (ifmap và trọng số), hai cụm nạp \texttt{conv1d\_*\_feeder\_top}, mỗi cụm có một bộ nạp (loader) chứa khối sinh địa chỉ (Address Generation Unit, AGU) và một bộ cấp dữ liệu (feeder), cùng lõi \texttt{cnn\_compute\_core} (\texttt{core/}) chứa \texttt{cnn\_control\_fsm}, \texttt{pe\_array} (các PE nằm trong \texttt{pe/}) và khối quản lý tổng riêng (Partial Sum Manager, PSM) \texttt{partial\_sum\_manager} (\texttt{psm/}), và \texttt{conv1d\_post\_process} (\texttt{post/}) lượng tử hoá kết quả của ô (bật bằng tham số \texttt{POST\_ENABLE}).
         \item \texttt{fmap\_writer} (\texttt{post/}): ghi kết quả (kèm MaxPool và GAP) vào bank ghi của ifmap.
       \end{itemize}
     \end{itemize}
@@ -35,7 +35,8 @@ Các khối số học (bộ nhân cây Wallace, bộ cộng tính trước số
 
 \subsection{Tham số thiết kế}
 Bảng~\ref{tab:thamso} liệt kê các tham số của thiết kế và giá trị dùng trên board.
-Phần lớn (số hàng, số cột, độ sâu các bộ nhớ, \texttt{COUT\_MAX}, xung nhịp, baud, \texttt{MAX\_PAYLOAD}) được bitstream tự khai báo qua lệnh \texttt{INFO} (Chương~\ref{ch:uart}) để phần mềm host không phải gán cứng; riêng \texttt{BIAS\_DEPTH} không có trong \texttt{INFO}.
+Phần lớn (số hàng, số cột, độ sâu các bộ nhớ, \texttt{COUT\_MAX}, xung nhịp, baud, \texttt{MAX\_PAYLOAD}) được bitstream tự khai báo qua lệnh \texttt{INFO} (Chương~\ref{ch:uart}) để phần mềm host không phải gán cứng.
+Riêng \texttt{BIAS\_DEPTH} không có trong \texttt{INFO}.
 
 \begin{table}[htbp]\centering
 \caption{Các tham số cấu hình của bộ tăng tốc và giá trị trên board.}\label{tab:thamso}

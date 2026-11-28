@@ -7,10 +7,10 @@ Mỗi byte được truyền theo định dạng \emph{8N1}: một bit bắt đ�
 
 Bộ thu \texttt{uart\_receiver} đồng bộ tín hiệu vào qua hai tầng thanh ghi để khử siêu ổn định, sau đó giải mã byte bằng máy trạng thái hữu hạn (Finite State Machine, FSM) gồm năm trạng thái:
 \begin{itemize}
-  \item \texttt{IDLE}: chờ cạnh xuống của bit bắt đầu;
-  \item \texttt{START}: kiểm tra lại bit bắt đầu tại giữa bit, loại bỏ xung nhiễu (bắt đầu giả);
-  \item \texttt{DATA}: lấy mẫu từng bit dữ liệu tại giữa bit;
-  \item \texttt{STOP}: kiểm tra bit kết thúc; nếu đúng thì xuất byte nhận được, nếu sai thì báo lỗi khung \texttt{frame\_error};
+  \item \texttt{IDLE}: chờ cạnh xuống của bit bắt đầu.
+  \item \texttt{START}: kiểm tra lại bit bắt đầu tại giữa bit, loại bỏ xung nhiễu (bắt đầu giả).
+  \item \texttt{DATA}: lấy mẫu từng bit dữ liệu tại giữa bit.
+  \item \texttt{STOP}: kiểm tra bit kết thúc, nếu đúng thì xuất byte nhận được, nếu sai thì báo lỗi khung \texttt{frame\_error}.
   \item \texttt{RECOVER}: sau lỗi khung, chờ đường truyền trở về mức nghỉ rồi mới nhận byte kế tiếp.
 \end{itemize}
 Bộ phát \texttt{uart\_transmitter} chỉ nhận byte mới khi đang rảnh, lần lượt phát bit bắt đầu, các bit dữ liệu và giữ đủ độ rộng bit kết thúc trước khi báo rảnh trở lại.

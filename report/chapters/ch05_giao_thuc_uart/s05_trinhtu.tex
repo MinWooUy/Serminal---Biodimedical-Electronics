@@ -4,13 +4,13 @@
 Để phân loại một nhịp tim, host điều phối bộ tăng tốc theo ba giai đoạn như Hình~\ref{fig:trinhtu}: nạp tín hiệu đầu vào, lặp thực thi từng layer, và đọc kết quả.
 
 \begin{figure}[htbp]\centering
-  \includegraphics[width=0.7\textwidth]{ch05_giao_thuc_uart/trinh_tu.png}
+  \resizebox{0.85\textwidth}{!}{\input{figures/ch05_giao_thuc_uart/trinh_tu}}
   \caption{Trình tự lệnh giữa host và FPGA cho một nhịp.}\label{fig:trinhtu}
 \end{figure}
 
 \begin{enumerate}
   \item \textbf{Nạp tín hiệu đầu vào.} Host ghi cửa sổ tín hiệu của nhịp vào bộ nhớ ifmap bằng \texttt{WRITE\_X}, sau đó gọi \texttt{SWAP} để dữ liệu này trở thành bank đọc. Mỗi lệnh được FPGA xác nhận bằng \texttt{ACK}.
-  \item \textbf{Lặp thực thi từng layer.} Với mỗi layer trong sáu layer của mạng (\texttt{conv0}, \texttt{conv1}, \texttt{conv2}, \texttt{conv3}, \texttt{FC1}, \texttt{FC2}), host gửi \texttt{WRITE\_SHIFT}, \texttt{CONFIG} và \texttt{RUN}. FPGA tính toán trên dữ liệu nằm sẵn trong bộ nhớ trên chip rồi trả về \texttt{RESULT} chứa trạng thái; đầu ra của layer này là đầu vào của layer sau nên không phải đọc về host. Riêng \texttt{FC1} cần thêm đặc trưng RR do host ghi bằng \texttt{WRITE\_X}, và \texttt{FC2} bật cờ \texttt{out\_int32} cùng \texttt{argmax}.
+  \item \textbf{Lặp thực thi từng layer.} Với mỗi layer trong sáu layer của mạng (\texttt{conv0}, \texttt{conv1}, \texttt{conv2}, \texttt{conv3}, \texttt{FC1}, \texttt{FC2}), host gửi \texttt{WRITE\_SHIFT}, \texttt{CONFIG} và \texttt{RUN}. FPGA tính toán trên dữ liệu nằm sẵn trong bộ nhớ trên chip rồi trả về \texttt{RESULT} chứa trạng thái và số chu kỳ. Đầu ra của layer này là đầu vào của layer sau nên không phải đọc về host. Riêng \texttt{FC1} cần thêm đặc trưng RR do host ghi bằng \texttt{WRITE\_X}, và \texttt{FC2} bật cờ \texttt{out\_int32} cùng \texttt{argmax}.
   \item \textbf{Đọc kết quả.} Host gửi \texttt{READ\_FMAP} để nhận logit và nhãn dự đoán của lớp đầu ra.
 \end{enumerate}
 
