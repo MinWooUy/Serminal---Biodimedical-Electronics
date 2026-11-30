@@ -1,0 +1,269 @@
+{
+  "beats": 2946,
+  "answered": 566,
+  "failed": 0,
+  "fpga_eq_int8_sw": 566,
+  "fpga_ne_float": 10,
+  "agreement_fpga_rows_float_cols": [
+    [
+      325,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      185,
+      0
+    ],
+    [
+      7,
+      0,
+      2,
+      44
+    ]
+  ],
+  "float_vs_mit": {
+    "macro_f1": 0.6399161485429091,
+    "macro_f1_nsv": 0.6365548647238789,
+    "ec57": {
+      "SVEB": {
+        "se": 0.0,
+        "ppv": 0.0
+      },
+      "VEB": {
+        "se": 0.9781420765027322,
+        "ppv": 0.988950276243094
+      }
+    },
+    "per_class": {
+      "N": {
+        "precision": 0.9066265060240963,
+        "recall": 0.9804560260586319,
+        "f1": 0.9420970266040689,
+        "support": 307
+      },
+      "S": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "V": {
+        "precision": 0.9572192513368984,
+        "recall": 0.9781420765027322,
+        "f1": 0.9675675675675676,
+        "support": 183
+      },
+      "F": {
+        "precision": 0.8863636363636364,
+        "recall": 0.5131578947368421,
+        "f1": 0.65,
+        "support": 76
+      }
+    },
+    "confusion": [
+      [
+        301,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        179,
+        3
+      ],
+      [
+        30,
+        1,
+        6,
+        39
+      ]
+    ],
+    "n_pred_N_as_F": 2
+  },
+  "fpga_vs_mit": {
+    "macro_f1": 0.6479985907382471,
+    "macro_f1_nsv": 0.6366079401057765,
+    "ec57": {
+      "SVEB": {
+        "se": 0.0,
+        "ppv": 0.0
+      },
+      "VEB": {
+        "se": 0.9672131147540983,
+        "ppv": 0.9888268156424581
+      }
+    },
+    "per_class": {
+      "N": {
+        "precision": 0.9202453987730062,
+        "recall": 0.9771986970684039,
+        "f1": 0.9478672985781991,
+        "support": 307
+      },
+      "S": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "V": {
+        "precision": 0.9567567567567568,
+        "recall": 0.9672131147540983,
+        "f1": 0.9619565217391305,
+        "support": 183
+      },
+      "F": {
+        "precision": 0.8301886792452831,
+        "recall": 0.5789473684210527,
+        "f1": 0.6821705426356589,
+        "support": 76
+      }
+    },
+    "confusion": [
+      [
+        300,
+        1,
+        2,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        177,
+        5
+      ],
+      [
+        25,
+        1,
+        6,
+        44
+      ]
+    ],
+    "n_pred_N_as_F": 4
+  },
+  "fp_detections": 10,
+  "in_vf": 0,
+  "missed_annotations_NSVF": [
+    10,
+    0,
+    4,
+    3
+  ],
+  "hardware": {
+    "beats_measured": 566,
+    "pe": 49,
+    "rows": 7,
+    "cols": 7,
+    "clock_mhz": 50.0,
+    "baud": 1500000,
+    "weights": "resident",
+    "cycles_per_beat": 367091.0,
+    "compute_ms": 7.341819999999999,
+    "link_s_per_beat": 0.23820615371037399,
+    "packets_per_beat": 27.0,
+    "tx_bytes_per_beat": 954.0,
+    "rx_bytes_per_beat": 303.0,
+    "uart_bytes_per_s": 5276.94175998635,
+    "uart_line_bytes_per_s": 150000.0,
+    "uart_use": 0.035179611733242334,
+    "macs_per_beat": 1609344,
+    "gops": 0.43840464625937436,
+    "peak_gops": 4.9,
+    "pe_efficiency": 0.0894703359713009,
+    "beats_per_s_compute": 136.20600886428707,
+    "beats_per_s_with_uart": 4.198044359575458,
+    "mean_rr_s": 0.6123571024335032,
+    "link_margin_x": 2.570702279916939,
+    "wait_for_window_s": 0.6209040506902014,
+    "latency_r_to_label_s": 0.8591102044005754,
+    "layers": [
+      {
+        "name": "conv0",
+        "cycles": 21429.0,
+        "macs": 40320,
+        "pe_efficiency": 0.03839923201535969
+      },
+      {
+        "name": "conv1",
+        "cycles": 104379.0,
+        "macs": 460800,
+        "pe_efficiency": 0.09009553293912627
+      },
+      {
+        "name": "conv2",
+        "cycles": 124603.0,
+        "macs": 552960,
+        "pe_efficiency": 0.09056682390619547
+      },
+      {
+        "name": "conv3",
+        "cycles": 113321.0,
+        "macs": 552960,
+        "pe_efficiency": 0.09958346607587008
+      },
+      {
+        "name": "fc1",
+        "cycles": 3137.0,
+        "macs": 2176,
+        "pe_efficiency": 0.014156252236310526
+      },
+      {
+        "name": "fc2",
+        "cycles": 222.0,
+        "macs": 128,
+        "pe_efficiency": 0.011766868909726053
+      }
+    ],
+    "weights_bytes": 23408,
+    "weights_sram_bytes": 32768,
+    "biases": 212,
+    "power_mw": 332.17,
+    "power_source": "Quartus report",
+    "energy_uj_per_beat": 2438.7323493999997,
+    "quartus": {
+      "le": 41353,
+      "le_pct": 83,
+      "registers": 15697,
+      "mem_bits": 452390,
+      "mem_pct": 27,
+      "mult9": 8,
+      "pins": 4,
+      "report_date": "30/11/2026",
+      "setup_slack_ns": 0.082,
+      "fmax_mhz": 50.21,
+      "m9k": 63,
+      "tile_le": 27313,
+      "layer_top_le": 33649,
+      "core_le": 38142,
+      "power_total_mw": 332.17,
+      "power_dynamic_mw": 232.38,
+      "power_static_mw": 91.03,
+      "power_io_mw": 8.76,
+      "power_date": "30/11/2026",
+      "power_confidence": "Low"
+    }
+  }
+}

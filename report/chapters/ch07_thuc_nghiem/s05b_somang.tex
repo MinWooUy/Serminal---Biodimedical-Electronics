@@ -79,16 +79,22 @@ Bản $3\times3$ có ít hơn $5{,}4$ lần số PE nhưng chỉ chậm hơn $3{
 Mức lấp đầy kéo hiệu suất xuống dưới giới hạn đó: ở conv0--conv2 mảng chỉ dùng $2$ trong $3$ hàng (layer có pool cần số hàng chẵn), nên $\eta$ của conv1 và conv2 chỉ khoảng $15\,\%$.
 
 \subsection{Kiểm chứng mô hình chu kỳ và tính đúng}
-Số chu kỳ của bản $6\times8$ được mô hình dự báo là $346\,404$ (Bảng~\ref{tab:duBao}) trước khi bản này được tổng hợp, còn số đo là $347\,003$, lệch $0{,}17\,\%$.
+Số chu kỳ của bản $6\times8$ được mô hình dự báo là $346\,404$ trước khi bản này được tổng hợp, còn số đo là $347\,003$, lệch $0{,}17\,\%$.
 Ở cả ba cấu hình, mô hình thấp hơn số đo của conv0--conv3 đúng $69$, $69$, $133$ và $5$ chu kỳ, tức đúng phần ghi vùng đệm và đóng layer không được mô hình hoá (Mục~\ref{sec:bandwidth}).
-Như vậy công thức $\delta=20+R+2C_u+N_{\text{out}}$ đúng từng chu kỳ cho mọi ô của các layer tích chập ở $R=3$, $6$ và $7$, không chỉ ở cấu hình dùng để rút ra nó.
+Như vậy công thức $\tau_{\mathrm{oh}}=20+R+2C_u+N_{\text{out}}$ đúng từng chu kỳ cho mọi ô của các layer tích chập ở $R=3$, $6$ và $7$, không chỉ ở cấu hình dùng để rút ra nó.
 Sai số còn lại nằm ở hai layer FC, nơi mô hình dùng hằng số khớp trên bản $7\times7$ (FC1 lệch $-2{,}5\,\%$ ở $3\times3$ và $-10{,}6\,\%$ ở $6\times8$).
 Hai layer này chỉ chiếm dưới $1\,\%$ số chu kỳ nên tổng vẫn lệch dưới $0{,}2\,\%$.
 
 Về tính đúng, host chạy cả sáu layer của cùng một nhịp trên mỗi cấu hình và so với golden sau mỗi layer.
 Dữ liệu đọc về của cả sáu layer khớp từng byte với golden ở cả ba cấu hình, và kết quả này kiểm lại được từ nhật ký byte UART bằng \texttt{scripts/raw\_log\_check.py}.
 Bản $3\times3$ còn được chạy trên toàn bộ bản ghi 208 ($2\,946$ nhịp), và nhãn trùng mô hình int8 phần mềm ở cả $2\,946$ nhịp, giống bản $7\times7$ (Mục~\ref{sec:bitexact}).
+Hình~\ref{fig:ketqua3x3} là màn hình chương trình host trong lần chạy này: tín hiệu, nhãn của chuyên gia, của mô hình số thực và của FPGA theo thời gian, cùng bảng thông số phần cứng, hiệu năng và mức khớp.
 Cả hai bản chưa chạy lại $1\,306$ nhịp golden như bản $7\times7$ (Mục~\ref{sec:bitexact}), và bản $6\times8$ mới được kiểm trên một nhịp.
+
+\begin{figure}[htbp]\centering
+  \includegraphics[width=\textwidth]{ch07_thuc_nghiem/ketqua_3x3.png}
+  \caption[Màn hình chương trình host khi chạy bản $3\times3$ trên bản ghi 208]{Màn hình chương trình host khi chạy bản $3\times3$ trên bản ghi 208, chụp giữa lần chạy (sau $198$ nhịp), nên các số trung bình trên màn hình khác chút ít so với số của cả lần chạy.}\label{fig:ketqua3x3}
+\end{figure}
 
 \subsection{Đánh đổi}
 \begin{itemize}
@@ -102,6 +108,5 @@ Cả hai bản chưa chạy lại $1\,306$ nhịp golden như bản $7\times7$ (
   Cả hai vẫn ngắn hơn khoảng RR trung bình $0{,}61$~s của bản ghi này.
   Chênh lệch $0{,}10$~s lớn hơn nhiều so với $14{,}6$~ms tính toán thêm, nên phần lớn chênh lệch nằm ngoài mảng PE.
   Nguyên nhân chưa được tách và chưa đo lại ở chế độ không hiển thị.
-  \item \textbf{Chỗ trống trên chip.} Bản $3\times3$ còn khoảng $31\,000$ LE, đủ để thử các cải tiến bộ nạp ở Mục~\ref{sec:bandwidth}.
-  Theo mô hình, $3\times3$ với đọc rộng $\times4$ và nạp chồng tính cần $372\,158$ chu kỳ, gần bằng bản $7\times7$ hiện tại (dự báo, chưa có RTL).
+  \item \textbf{Chỗ trống trên chip.} Bản $3\times3$ còn khoảng $31\,000$ LE, đủ chỗ để thử các hướng cải tiến bộ nạp ở Mục~\ref{sec:bandwidth}.
 \end{itemize}

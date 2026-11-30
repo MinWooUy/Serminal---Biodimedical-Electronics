@@ -51,7 +51,11 @@ Các ghi chú này suy ra từ việc đọc script, chưa thử trên Linux.
 python -m pip install numpy scipy scikit-learn pyserial wfdb pyyaml pytest matplotlib
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu    # bản CPU, đủ để suy luận
 python scripts/download_mitbih.py                          # tải MIT-BIH vào data/raw/mitdb (cần mạng)
+python -c "import wfdb; wfdb.dl_database('svdb', dl_dir='data/raw/svdb')"   # SVDB, chỉ cần khi huấn luyện lại
 ```
+
+- `data/` (dữ liệu gốc và cache) **không nằm trên repo**: tải bằng hai lệnh trên, cache tự sinh lại khi chạy.
+- Thư mục `results/` trên repo chỉ giữ `config.yaml`, `metrics.json`, `log.txt` của các lần chạy; checkpoint (`.pt`), dự đoán (`.npz`) và hình của các lần chạy trung gian đã gỡ khỏi repo nhưng vẫn còn trong lịch sử git. Lấy lại một file: `git checkout 788fe1f -- <đường dẫn>`. Các lần chạy cuối (`FINAL_DS2_*`, `*_final_*`, lần CV của mô hình Lite đã chọn `2026-10-15_a50fb3e1_*`, `*_board_compare`, `*_board_eval`) được giữ nguyên.
 
 - Các script `board_monitor`, `live_monitor`, `board_eval`, `board_compare` đều import `wfdb`, `torch`, `yaml` và `sklearn`: thiếu một trong số đó sẽ báo `ModuleNotFoundError` ngay khi khởi động, kể cả khi chạy `--sim`.
 - Ổ C: hết chỗ thì `pip install` báo `No space left on device`. Cách tạm: cài sang ổ khác rồi trỏ `PYTHONPATH` tới đó, ví dụ

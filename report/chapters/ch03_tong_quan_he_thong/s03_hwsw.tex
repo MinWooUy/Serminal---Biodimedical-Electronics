@@ -5,7 +5,7 @@ Việc phân chia chức năng giữa host (chương trình Python trên máy t�
 
 \begin{itemize}
 	\item \textbf{Phía host (Python):} Đảm nhiệm tiền xử lý số nguyên từ dữ liệu ECG, cắt cửa sổ $360$ mẫu, tính chuẩn hoá $z$-score và đặc trưng khoảng RR, nạp trọng số/tham số, gửi khung lệnh qua UART và nhận nhãn/kết quả trả về.
-	\item \textbf{Phía FPGA (MAX~10):} Thực thi trọn vẹn $6$ lớp của mô hình (\texttt{conv0}--\texttt{conv3}, FC1, FC2) và khối \texttt{argmax}, giữ toàn bộ bản đồ đặc trưng trung gian trên bộ nhớ nội chip thay vì đẩy qua lại ngoài board cho từng lớp.
+	\item \textbf{Phía FPGA (MAX~10):} Thực thi trọn vẹn $6$ lớp của mô hình (\texttt{conv0}--\texttt{conv3}, FC1, FC2) và khối \texttt{argmax}\footnote{argmax: phép lấy chỉ số của phần tử lớn nhất trong một vector.}, giữ toàn bộ bản đồ đặc trưng trung gian trên bộ nhớ nội chip thay vì đẩy qua lại ngoài board cho từng lớp.
 \end{itemize}
 
-Lựa chọn phân chia này giúp rút ngắn chu kỳ lặp khi phát triển pipeline tín hiệu và kiểm chứng trên board, đồng thời giữ kiến trúc bộ tăng tốc gọn nhẹ để tập trung kiểm chứng tính đúng đắn từng bit của chuỗi tính toán mạng. Các bước đưa tiền xử lý lên phần cứng hoặc tích hợp sâu hơn được xác định là hướng mở rộng ở Chương~\ref{ch:ketluan}.
+Lựa chọn phân chia này giúp rút ngắn chu kỳ lặp khi phát triển pipeline\footnote{Pipeline: chuỗi các khâu xử lý nối tiếp, đầu ra của khâu trước là đầu vào của khâu sau.} tín hiệu và kiểm chứng trên board, đồng thời giữ kiến trúc bộ tăng tốc gọn nhẹ để tập trung kiểm chứng tính đúng đắn từng bit của chuỗi tính toán mạng. Các bước đưa tiền xử lý lên phần cứng hoặc tích hợp sâu hơn được xác định là hướng mở rộng ở Chương~\ref{ch:ketluan}.

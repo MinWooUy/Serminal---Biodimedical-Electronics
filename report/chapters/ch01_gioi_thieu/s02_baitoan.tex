@@ -3,7 +3,7 @@
 % =====================================================================
 \section{Phát biểu bài toán}\label{sec:baitoan}
 
-Bài toán nhận chuỗi mẫu ECG số hoá ($360\text{ Hz}$, 11 bit, kênh MLII) từ cơ sở dữ liệu MIT-BIH Arrhythmia \cite{moody2001impact}, thực hiện tiền xử lý số nguyên và phân loại từng nhịp vào bốn nhóm chuẩn AAMI \cite{aami2012ec57, dechazal2004automatic}: nhịp bình thường, nhịp ngoại tâm thu trên thất, nhịp ngoại tâm thu thất và nhịp hoà, kèm xuất khung kết quả qua UART.
+Bài toán nhận chuỗi mẫu ECG số hoá ($360\text{ Hz}$, 11 bit, kênh MLII\footnote{MLII (Modified Lead II): đạo trình II cải biên, kênh ghi chính của hầu hết bản ghi MIT-BIH.}) từ cơ sở dữ liệu MIT-BIH Arrhythmia \cite{moody2001impact}, thực hiện tiền xử lý số nguyên và phân loại từng nhịp vào bốn nhóm chuẩn AAMI \cite{aami2012ec57, dechazal2004automatic}: nhịp bình thường, nhịp ngoại tâm thu trên thất, nhịp ngoại tâm thu thất và nhịp hoà, kèm xuất khung kết quả qua UART\footnote{UART (Universal Asynchronous Receiver/Transmitter): chuẩn truyền nối tiếp không đồng bộ, mỗi byte được gửi kèm bit bắt đầu và bit kết thúc, không cần dây xung nhịp chung.}.
 
 Các thách thức chính của bài toán gồm:
 \begin{itemize}

@@ -10,7 +10,7 @@ De Chazal và cộng sự~\cite{dechazal2004automatic} đề xuất cách chia M
 Cách chia này trở thành giao thức đánh giá liên bệnh nhân được dùng trong đề tài.
 Kiranyaz và cộng sự~\cite{kiranyaz2016realtime} dùng mạng CNN một chiều huấn luyện riêng cho từng bệnh nhân, tức mô hình được thấy một phần dữ liệu của chính bệnh nhân cần phân loại.
 Li và cộng sự~\cite{li2026lightweight} đề xuất một mạng CNN một chiều nông ba khối cho năm lớp N, S, V, F, Q trên bản MIT-BIH đã tiền xử lý sẵn ($125$~Hz, đoạn $187$ mẫu quanh đỉnh R), đạt độ chính xác $0{,}9867$ và macro-F1 $0{,}9254$.
-Chính các tác giả lưu ý rằng kiểm định chéo của họ chia theo mẫu chứ không theo bệnh nhân, nên kết quả không phản ánh trực tiếp khả năng tổng quát hoá sang bệnh nhân mới.
+Chính các tác giả lưu ý rằng kiểm định chéo\footnote{Kiểm định chéo (cross-validation): chia dữ liệu huấn luyện thành nhiều phần, lần lượt giữ một phần để đánh giá và huấn luyện trên phần còn lại.} của họ chia theo mẫu chứ không theo bệnh nhân, nên kết quả không phản ánh trực tiếp khả năng tổng quát hoá sang bệnh nhân mới.
 
 \subsection{Triển khai trên phần cứng}
 Liu và cộng sự~\cite{liu2023fully} hiện thực một mạng CNN một chiều int8 (bốn lớp tích chập và một lớp kết nối đầy đủ) trên FPGA Cyclone~V ở $50$~MHz.
