@@ -32,5 +32,5 @@ Phần mềm host & Python, PyTorch, mô hình số nguyên làm chuẩn so sán
   Giá trị này phụ thuộc cả host và bộ chuyển USB--UART.
   \item \textbf{Khớp từng bit} (bit-exact) kiểm bằng cách so bốn logit và nhãn của board với golden ở từng nhịp, cùng mã CRC-32 tích luỹ của từng đoạn (Mục~\ref{sec:bitexact}).
   \item \textbf{Độ chính xác phân loại} đánh giá liên bệnh nhân: huấn luyện trên DS1, kiểm tra trên DS2 \emph{một lần duy nhất} (Chương~\ref{ch:cnn}).
-  \item \textbf{Tài nguyên và định thời} lấy từ báo cáo Fitter và Timing Analyzer của Quartus, còn \textbf{công suất} là ước lượng của Quartus Power Analyzer, không phải số đo.
+  \item \textbf{Tài nguyên và định thời} lấy từ báo cáo Fitter và Timing Analyzer của Quartus\footnote{Timing Analyzer và Power Analyzer: hai công cụ của Quartus, lần lượt kiểm tra mạch có chạy kịp ở tần số yêu cầu không và ước lượng công suất tiêu thụ.}, còn \textbf{công suất} là ước lượng của Quartus Power Analyzer, không phải số đo.
 \end{itemize}

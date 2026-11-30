@@ -4,13 +4,13 @@
 \section{Đối tượng và phạm vi nghiên cứu}\label{sec:phamvi}
 
 \begin{itemize}
-	\item \textbf{Đối tượng nghiên cứu:} Chuỗi tiền xử lý số nguyên (phát hiện QRS Pan--Tompkins, lọc thông dải $0{,}5\text{--}40\text{ Hz}$ và chuẩn hoá số nguyên), mô hình CNN Lite int8 và bộ tăng tốc tích chập 1D dùng mảng PE $7\times 7$ điều khiển bằng lệnh trên nền tảng phần cứng \cite{pantompkins1985realtime, dechazal2004automatic, jacob2018quantization, liu2025fpga1dcnn}.
-	\item \textbf{Phạm vi nghiên cứu:} Dữ liệu MIT-BIH Arrhythmia (kênh MLII, $360\text{ Hz}$, 11 bit, loại trừ 4 bản ghi có máy tạo nhịp, đánh giá liên bệnh nhân theo chuẩn AAMI), kiểm chứng khớp từng bit qua UART và triển khai trên kit DE10-Lite dùng FPGA Altera/Intel MAX 10 ở xung nhịp $50\text{ MHz}$ cùng các bộ nhớ đệm cấu hình tương ứng \cite{moody2001impact, aami2012ec57, li2026lightweight}.
+	\item \textbf{Đối tượng nghiên cứu:} Chuỗi tiền xử lý số nguyên (phát hiện QRS Pan--Tompkins, lọc thông dải $0{,}5\text{--}40\text{ Hz}$ và chuẩn hoá số nguyên), mô hình CNN Lite int8 và bộ tăng tốc tích chập 1D dùng mảng PE\footnote{PE (Processing Element): phần tử xử lý, mỗi PE thực hiện một phép nhân--cộng mỗi chu kỳ. Mảng PE là lưới gồm nhiều PE chạy song song.} $7\times 7$ điều khiển bằng lệnh trên nền tảng phần cứng \cite{pantompkins1985realtime, dechazal2004automatic, jacob2018quantization, liu2025fpga1dcnn}.
+	\item \textbf{Phạm vi nghiên cứu:} Dữ liệu MIT-BIH Arrhythmia (kênh MLII, $360\text{ Hz}$, 11 bit, loại trừ 4 bản ghi có máy tạo nhịp, đánh giá liên bệnh nhân theo chuẩn AAMI), kiểm chứng khớp từng bit qua UART và triển khai trên kit DE10-Lite\footnote{DE10-Lite: kit phát triển của Terasic dùng FPGA Intel MAX~10 10M50DAF484C7G.} dùng FPGA Altera/Intel MAX 10 ở xung nhịp $50\text{ MHz}$ cùng các bộ nhớ đệm cấu hình tương ứng \cite{moody2001impact, aami2012ec57, li2026lightweight}.
 	\item \textbf{Ngoài phạm vi nghiên cứu:}
 	\begin{itemize}
 		\item Huấn luyện hoặc cập nhật trọng số trực tiếp trên FPGA/thiết bị biên (mô hình huấn luyện ngoại tuyến, lượng tử hoá int8 và đóng băng trước khi xuất tham số) \cite{jacob2018quantization}.
 		\item Xử lý ECG 12 chuyển đạo lâm sàng đầy đủ hoặc tinh chỉnh mô hình/ngưỡng sau khi đánh giá trên tập kiểm tra.
-		\item Thiết kế vật lý hoàn chỉnh, kiểm thử sản xuất hoặc \emph{tape-out} ASIC, cũng như kiến trúc mảng systolic quy mô lớn \cite{kung1982systolic, chen2017eyeriss, hariri2026hardware}.
+		\item Thiết kế vật lý hoàn chỉnh, kiểm thử sản xuất hoặc \emph{tape-out} ASIC, cũng như kiến trúc mảng systolic\footnote{Mảng systolic: mảng PE nối lưới, trong đó dữ liệu được chuyển từ một PE sang PE kề bên sau mỗi chu kỳ xung nhịp, nên mỗi giá trị đọc từ bộ nhớ được dùng lại ở nhiều PE.} quy mô lớn \cite{kung1982systolic, chen2017eyeriss, hariri2026hardware}.
 		\item Vận hành hoàn toàn độc lập không cần máy tính chủ để điều phối luồng dữ liệu, sinh/đối chiếu khung UART và quan sát kết quả kiểm chứng.
 	\end{itemize}
 \end{itemize}

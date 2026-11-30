@@ -24,6 +24,13 @@ Mỗi stage được mô tả theo bốn khía cạnh: chức năng, dữ liệu
 \end{tabular}
 \end{table}
 
+Hình~\ref{fig:vidu3x3} theo một ví dụ nhỏ trên mảng $3\times3$ để thấy dữ liệu có hình dạng ra sao ở từng stage: một layer tích chập có nhân dài $K_w=3$, $C_{in}=2$ kênh vào và $C_{out}=3$ kênh ra, một ô gồm $3$ vị trí đầu ra và $3$ kênh.
+
+\begin{figure}[htbp]\centering
+  \resizebox{\textwidth}{!}{\input{figures/ch06_phan_cung/vidu_3x3}}
+  \caption{Ví dụ dữ liệu của một ô đi qua các stage trên mảng $3\times3$: từ bank ifmap, qua loader và feeder, vào mảng PE, rồi qua PSM, hậu xử lý và bộ ghi.}\label{fig:vidu3x3}
+\end{figure}
+
 \subsection{Stage 1: sinh địa chỉ và loader}
 \textbf{Chức năng.} Đọc từ SRAM các byte mà mảng PE sẽ cần cho cả ô và đưa vào FIFO của từng làn.
 Mỗi \emph{làn} (lane) là một hàng PE (với ifmap) hoặc một cột PE (với trọng số). Một ô cần $R_u$ làn ifmap, mỗi làn là một cửa sổ $K$ byte, và $C_u$ làn trọng số, mỗi làn là một bộ lọc $K$ byte.
@@ -48,7 +55,7 @@ Hai loader (ifmap và trọng số) đọc từ hai SRAM riêng và chạy song 
 Mỗi làn gồm một \texttt{ring\_buffer} và một \texttt{feed\_delay}, ghép bởi \texttt{feed\_lane}.
 
 \textbf{FIFO vòng.} \texttt{ring\_buffer} là bộ nhớ $\texttt{FEEDER\_DEPTH}=1\,024$ byte với hai con trỏ đọc và ghi chạy vòng, mỗi con trỏ thêm một bit đánh dấu vòng để phân biệt đầy và rỗng, có thể đọc và ghi trong cùng một chu kỳ, và đọc có độ trễ một chu kỳ.
-Dữ liệu nằm yên trong RAM và chỉ con trỏ dịch chuyển, nên FIFO được ánh xạ vào khối M9K thay vì thành hàng nghìn thanh ghi dịch (Mục~\ref{sec:mophong}).
+Dữ liệu nằm yên trong RAM và chỉ con trỏ dịch chuyển, nên FIFO được ánh xạ vào khối nhớ M9K của chip thay vì thành hàng nghìn thanh ghi dịch.
 Cờ \texttt{mem\_full} chặn ghi và là tín hiệu điều tiết ngược (backpressure) về loader.
 
 \textbf{Đọc đồng bộ toàn mảng.} Mỗi feeder có \emph{một} bộ đếm $k$ dùng chung cho mọi làn đang hoạt động.
@@ -104,16 +111,16 @@ Vị trí của ô trong layer (\texttt{row\_base}, \texttt{col\_base}) được
 Nếu layer có GAP, thay vì ghi ra ifmap, bộ ghi cộng dồn giá trị vào bộ nhớ GAP theo chỉ số kênh.
 
 \textbf{Điều tiết.} Khối hậu xử lý chỉ gửi kết quả ô mới khi bộ ghi báo \texttt{o\_ready}, nếu vẫn gửi trong lúc bộ ghi đang ghi, cờ \texttt{overrun} được bật và trả về host dưới dạng trạng thái khác $0$ của \texttt{RUN} (Mục~\ref{sec:ctrl}).
-Khi ghi xong, bộ ghi báo \emph{commit}, cho bộ điều khiển layer phát ô kế tiếp.
+Khi ghi xong, bộ ghi báo \emph{commit}\footnote{Commit: xung báo bộ ghi đã ghi xong mọi byte của ô vào bộ nhớ, nên ô kế tiếp được phép bắt đầu.}, cho bộ điều khiển layer phát ô kế tiếp.
 Sau ô cuối cùng của layer (không phải GAP), bank ghi tự đổi thành bank đọc (\texttt{SWAP}) và đầu ra trở thành đầu vào của layer sau.
 
 \subsection{Thời gian của một ô}
 Cộng các stage cho một ô nạp xong mới tính (như thiết kế hiện tại):
 \begin{equation}\label{eq:otile}
-  \tau=\underbrace{K\cdot\max(R_u,C_u)}_{\text{nạp}}+\underbrace{(K+R_u+C_u)}_{\text{tính}}+\delta,
+  \tau=\underbrace{K\cdot\max(R_u,C_u)}_{\text{nạp}}+\underbrace{(K+R_u+C_u)}_{\text{tính}}+\tau_{\mathrm{oh}},
 \end{equation}
-trong đó $\delta$ gom các chu kỳ cố định còn lại của một ô (nạp bias, xả, hậu xử lý, ghi, bắt tay, đổi trạng thái).
-Với $N_{\text{out}}$ là số byte bộ ghi ghi cho một ô ($R_uC_u$ khi không pool, $R_uC_u/2$ khi có pool), $\delta$ gồm:
+trong đó $\tau_{\mathrm{oh}}$ là phần phụ trội (overhead) của ô, gom các chu kỳ cố định còn lại (nạp bias, xả, hậu xử lý, ghi, bắt tay, đổi trạng thái).
+Với $N_{\text{out}}$ là số byte bộ ghi ghi cho một ô ($R_uC_u$ khi không pool, $R_uC_u/2$ khi có pool), $\tau_{\mathrm{oh}}$ gồm:
 \begin{itemize}
   \item nạp: $6$ chu kỳ trễ của loader và FIFO ngoài $K\cdot\max(R_u,C_u)$,
   \item phát xung khởi động lõi (\texttt{S\_CORE\_START}): $1$,
@@ -124,8 +131,17 @@ Với $N_{\text{out}}$ là số byte bộ ghi ghi cho một ô ($R_uC_u$ khi kh�
   \item ghi: $N_{\text{out}}+1$, tức một byte mỗi chu kỳ,
   \item bắt tay \texttt{commit} và phát ô kế tiếp: $1+1$.
 \end{itemize}
-Cộng lại $\delta=27+2C_u+N_{\text{out}}$.
-Ô $6\times7$ của conv0 ($N_{\text{out}}=21$) cho $\delta=62$ và ô $6\times2$ ($N_{\text{out}}=6$) cho $\delta=37$, đúng bằng mốc thời gian ghi được trong mô phỏng RTL (testbench \texttt{tb\_tile\_timing}, $180$ ô của conv0).
+Cộng lại $\tau_{\mathrm{oh}}=27+2C_u+N_{\text{out}}$.
+Hình~\ref{fig:thoigiano}a vẽ các thành phần này trên trục thời gian cho một ô $6\times7$ của conv0.
+Hình~\ref{fig:thoigiano}b cho thấy các ô nối tiếp nhau: hai chu kỳ bắt tay cuối ô gồm xung \emph{commit} của bộ ghi và xung phát ô kế tiếp, nên ô thứ hai bắt đầu nạp đúng ở chu kỳ $131$.
+Ô thứ hai cùng nhóm vị trí với ô đầu nên dùng lại đúng các cửa sổ ifmap, nhưng loader vẫn nạp lại chúng từ bank, chỉ địa chỉ trọng số tăng $C\cdot K$ để lấy nhóm bộ lọc kế tiếp (Mục~\ref{sec:ctrl}).
+Việc nạp lại này là một nguồn mất hiệu suất được phân tích ở Mục~\ref{sec:bandwidth}.
+
+\begin{figure}[htbp]\centering
+  \resizebox{\textwidth}{!}{\input{figures/ch06_phan_cung/thoigian_o}}
+  \caption{Thời gian của các ô conv0 ($K=7$): (a) một ô $6\times7$ gồm nạp $49$ chu kỳ, tính $20$ chu kỳ và phần phụ trội $62$ chu kỳ, tổng $131$ chu kỳ, (b) ba ô đầu của layer nối tiếp nhau.}\label{fig:thoigiano}
+\end{figure}
+Ô $6\times7$ của conv0 ($N_{\text{out}}=21$) cho $\tau_{\mathrm{oh}}=62$ và ô $6\times2$ ($N_{\text{out}}=6$) cho $\tau_{\mathrm{oh}}=37$, đúng bằng mốc thời gian ghi được trong mô phỏng RTL (testbench \texttt{tb\_tile\_timing}, $180$ ô của conv0).
 Công thức này, áp dụng cho mọi ô của conv0--conv3, cho tổng số chu kỳ thấp hơn số đo board đúng bằng phần layer ghi vùng đệm $2\cdot\texttt{pad\_next}\cdot C_{out}$ byte (conv0 $64$, conv1 $64$, conv2 $128$, conv3 $0$) cộng $5$ chu kỳ đóng layer.
-Với mảng $R$ hàng, công thức viết thành $\delta=20+R+2C_u+N_{\text{out}}$.
-Mô hình dự báo ở Mục~\ref{sec:bandwidth} dùng công thức này cho các layer conv và giữ hằng số $55$ chu kỳ cho FC1, FC2 là hai layer chưa được ghi mốc.
+Với mảng $R$ hàng, công thức viết thành $\tau_{\mathrm{oh}}=20+R+2C_u+N_{\text{out}}$.
+Mô hình chu kỳ ở Mục~\ref{sec:bandwidth} dùng công thức này cho các layer conv và giữ hằng số $55$ chu kỳ cho FC1, FC2 là hai layer chưa được ghi mốc.

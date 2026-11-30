@@ -60,7 +60,7 @@ Chuyển phép nhân sang khối nhân nhúng có thể giải phóng LE, nhưng
 Trong $63$ khối M9K, hai bank trọng số dùng $32$, hai bank ifmap dùng $8$, các FIFO của hai feeder dùng $19$, bộ nhớ bias và hệ số dịch dùng $4$.
 
 \subsection{Định thời}
-Thiết kế đạt yêu cầu $50$~MHz ở mọi mô hình định thời: tổng độ dư âm (Total Negative Slack, TNS) bằng $0$, độ dư setup nhỏ nhất $+0{,}082$~ns (mô hình chậm $1\,200$~mV, $85\,^\circ$C), độ dư hold nhỏ nhất $+0{,}088$~ns (mô hình nhanh $0\,^\circ$C).
+Thiết kế đạt yêu cầu $50$~MHz ở mọi mô hình định thời: tổng độ dư âm (Total Negative Slack, TNS) bằng $0$, độ dư setup nhỏ nhất\footnote{Độ dư (slack) setup là khoảng thời gian tín hiệu đến sớm hơn hạn chót trước cạnh xung nhịp, độ dư hold là khoảng thời gian tín hiệu còn giữ ổn định sau cạnh xung nhịp. Độ dư dương nghĩa là mạch đạt yêu cầu.} $+0{,}082$~ns (mô hình chậm $1\,200$~mV, $85\,^\circ$C), độ dư hold nhỏ nhất $+0{,}088$~ns (mô hình nhanh $0\,^\circ$C).
 Độ dư recovery và removal đều dương.
-Với mô hình chậm ở $0\,^\circ$C, tần số tối đa là $54{,}6$~MHz.
+Với mô hình chậm ở $0\,^\circ$C, tần số tối đa là\footnote{Tần số tối đa (Fmax): tần số xung nhịp cao nhất mà đường dữ liệu chậm nhất của mạch vẫn đạt yêu cầu setup.} $54{,}6$~MHz.
 Độ dư setup rất mỏng, nên mọi thay đổi thêm logic vào đường dữ liệu đều phải biên dịch lại và kiểm tra định thời.

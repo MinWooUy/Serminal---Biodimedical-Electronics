@@ -15,7 +15,7 @@ Việc này được chia thành ba bước, mỗi bước so hai khâu (Hình~\
   \item \textbf{Số thực và số nguyên.} Đường số nguyên (lọc, tinh chỉnh đỉnh R, cắt cửa sổ, chuẩn hoá, CNN) được so với đường số thực bằng macro-F1 trên DS1 (Mục~\ref{sec:dochinhxac}).
   Bước này so chất lượng \emph{quyết định}, không yêu cầu trùng từng bit.
   Riêng bản xử lý từng mẫu (stream) khớp từng bit với bản xử lý cả đoạn trên $8$ đoạn golden.
-  \item \textbf{Golden và RTL mô phỏng.} Testbench nạp vector do mô hình số nguyên sinh ra và so đầu ra từng byte (Mục~\ref{sec:mophong}).
+  \item \textbf{Golden và RTL mô phỏng.} Testbench nạp vector\footnote{Testbench: chương trình mô phỏng cấp tín hiệu vào cho một khối RTL và tự kiểm tra đầu ra của khối đó.} do mô hình số nguyên sinh ra và so đầu ra từng byte.
   \item \textbf{Golden và board.} Host gửi từng nhịp xuống board, nhận bốn logit và nhãn, rồi so với golden.
 \end{enumerate}
 
@@ -48,4 +48,4 @@ Board trả lời đủ $2\,946$ nhịp, và nhãn trùng với mô hình int8 p
 Cả $8$ đoạn golden và bản ghi 208 đều thuộc DS1, tức dữ liệu mô hình đã thấy khi huấn luyện.
 Các kết quả trong mục này vì vậy chỉ chứng minh rằng \emph{phần cứng khớp phần mềm}, và không nói gì về khả năng tổng quát hoá, vốn lấy từ DS2 (Mục~\ref{sec:dochinhxac}).
 Khớp từng bit trên một tập vector cũng không chứng minh đúng với mọi đầu vào.
-Các trường hợp biên của từng khối được kiểm riêng trong mô phỏng (Mục~\ref{sec:mophong}).
+Các trường hợp biên của từng khối được kiểm riêng bằng các testbench mô phỏng RTL.

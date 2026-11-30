@@ -29,6 +29,12 @@ results/hardware_logs/
 __pycache__/
 *.pyc
 data/cache/
+# Du lieu goc tai tu PhysioNet (xem README, muc 0), khong dua len repo
+data/raw/
+# Checkpoint va du doan trung gian: chi giu metrics/config/log tren repo
+# (ban cu van nam trong lich su git; can them file cuoi thi dung git add -f)
+results/**/*.pt
+results/**/*.npz
 rtl/cnn1d/modelsim.ini
 rtl/cnn1d/transcript
 rtl/cnn1d/sim/out/

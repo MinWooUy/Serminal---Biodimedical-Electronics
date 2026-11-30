@@ -40,7 +40,7 @@ Thiết kế có hai bộ đệm ping-pong, đều tạo trong \texttt{conv1d\_t
 \subsection{Ngân sách bộ nhớ}
 Bảng~\ref{tab:bonho} cộng dung lượng các bộ nhớ lớn từ các tham số thiết kế.
 Tổng $451\,584$ bit so với $452\,390$ bit mà báo cáo Quartus ghi cho cả thiết kế chênh $806$ bit ($0{,}2\,\%$).
-Bảng tóm tắt RAM của Fitter cho thấy phần chênh gồm $294$ bit đường trễ của feeder ifmap được Quartus đặt vào RAM và $512$ bit của một bản sao RAM hệ số dịch do công cụ tạo thêm.
+Bảng tóm tắt RAM của Fitter\footnote{Fitter: bước đặt và đi dây của Quartus, ánh xạ mạch vào tài nguyên cụ thể của chip và báo cáo lượng tài nguyên đã dùng.} cho thấy phần chênh gồm $294$ bit đường trễ của feeder ifmap được Quartus đặt vào RAM và $512$ bit của một bản sao RAM hệ số dịch do công cụ tạo thêm.
 
 \begin{table}[htbp]\centering
 \caption{Ngân sách bộ nhớ trên chip tính từ tham số thiết kế.}\label{tab:bonho}

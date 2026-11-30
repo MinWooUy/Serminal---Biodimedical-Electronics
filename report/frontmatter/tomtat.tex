@@ -12,7 +12,7 @@ Bộ tăng tốc dùng một mảng phần tử xử lý (PE) dạng systolic $7
 Trên kit DE10-Lite ở $50$~MHz, kết quả khớp từng bit trên cả $1\,306$ nhịp của $8$ đoạn golden.
 Thiết kế dùng $83\,\%$ phần tử logic, tính một nhịp trong $7{,}34$~ms và mất khoảng $0{,}1$~s mỗi nhịp khi tính cả đường truyền UART $1{,}5$~Mbaud, với công suất ước lượng bằng Quartus là $332$~mW.
 Mô hình chu kỳ theo từng ô tính toán lệch dưới $0{,}2\,\%$ so với số đo ở cả ba kích thước mảng $3\times3$, $6\times8$ và $7\times7$.
-Các hướng tiếp theo gồm tăng băng thông nạp dữ liệu, giảm độ trễ đường truyền, đo công suất thực và đưa tiền xử lý xuống phần cứng.
+Các hướng tiếp theo gồm tăng băng thông nạp dữ liệu, nối bộ tăng tốc với CPU qua bus AXI và DMA để tiến tới một AI SoC có ADC chạy theo thời gian thực, đưa tiền xử lý xuống phần cứng, và đo, đánh giá đầy đủ hơn cả mô hình lẫn phần cứng.
 
 \medskip
 \noindent\textbf{Từ khoá:} ECG, phân loại nhịp tim, CNN một chiều, lượng tử hoá int8, FPGA MAX~10, mảng systolic, kiểm chứng khớp từng bit.
