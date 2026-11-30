@@ -26,7 +26,7 @@ Mã & Lệnh & Tham số & Phản hồi & Tác dụng \\ \midrule
 
 \textbf{Nạp dữ liệu và đổi bank.}
 \texttt{WRITE\_X}, \texttt{WRITE\_W}, \texttt{WRITE\_BIAS} và \texttt{WRITE\_SHIFT} ghi dữ liệu vào ifmap, trọng số, bộ nhớ bias và bảng hệ số dịch.
-Dữ liệu ifmap và trọng số luôn được ghi vào \emph{bank ghi} của bộ đệm ping-pong.
+Dữ liệu ifmap và trọng số luôn được ghi vào \emph{bank ghi} của bộ đệm ping-pong\footnote{Bộ đệm ping-pong: hai bank nhớ thay phiên nhau, một bank được đọc trong khi bank kia được ghi, rồi đổi vai bằng lệnh \texttt{SWAP}.}.
 Lệnh \texttt{SWAP} đổi vai hai bank để dữ liệu vừa ghi trở thành bank đọc.
 
 \textbf{Cấu hình và chạy layer.}

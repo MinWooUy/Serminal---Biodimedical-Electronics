@@ -37,7 +37,7 @@ Mọi phép đánh giá vẫn chỉ thực hiện trên MIT-BIH, nên kết qu�
 
 \subsection{Quy trình lựa chọn cấu hình}
 
-Các lựa chọn về hàm mất mát, số epoch, tăng cường dữ liệu, đặc trưng RR và dữ liệu bổ sung được thử lần lượt bằng kiểm định chéo trên DS1, mỗi lần thay đổi một yếu tố so với cấu hình tốt nhất hiện có.
+Các lựa chọn về hàm mất mát, số epoch\footnote{Epoch: một lượt mô hình duyệt hết toàn bộ dữ liệu huấn luyện.}, tăng cường dữ liệu, đặc trưng RR và dữ liệu bổ sung được thử lần lượt bằng kiểm định chéo trên DS1, mỗi lần thay đổi một yếu tố so với cấu hình tốt nhất hiện có.
 Để tránh chọn nhầm một cải thiện ngẫu nhiên, quy tắc chấp nhận được đặt trước khi chạy: một thay đổi chỉ được nhận khi macro-F1 tăng ở cả ba seed và mức tăng trung bình đạt ít nhất 0{,}01.
 Hình~\ref{fig:ch4-chon} và Bảng~\ref{tab:ch4-ablation} tổng hợp các bước với CNN Lite.
 

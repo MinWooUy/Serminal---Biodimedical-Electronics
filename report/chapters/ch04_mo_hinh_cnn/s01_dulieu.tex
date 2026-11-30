@@ -61,7 +61,7 @@ Chia theo bệnh nhân phản ánh đúng tình huống sử dụng thực tế,
 
 Trên DS1, các cấu hình được so sánh bằng kiểm định chéo năm fold, trong đó các fold cũng được chia theo bản ghi.
 Mỗi nhịp của DS1 được dự đoán đúng một lần bởi mô hình không thấy bản ghi của nó khi huấn luyện.
-Chỉ số được tính trên toàn bộ các dự đoán này và lặp lại với ba seed để ước lượng độ dao động.
+Chỉ số được tính trên toàn bộ các dự đoán này và lặp lại với ba seed\footnote{Seed: giá trị khởi tạo của bộ sinh số ngẫu nhiên. Chạy lại với các seed khác nhau cho biết kết quả dao động bao nhiêu do khởi tạo ngẫu nhiên.} để ước lượng độ dao động.
 Tập DS2 được khoá và chỉ đánh giá một lần sau khi mô hình đã đóng băng, không tham số nào được điều chỉnh theo kết quả DS2.
 
 \subsection{Chỉ số đánh giá}

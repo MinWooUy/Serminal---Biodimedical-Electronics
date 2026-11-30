@@ -5,7 +5,7 @@ Phụ lục này gom các công thức dùng trong dự án, xếp theo đườn
 Cột cuối chỉ nơi công thức được định nghĩa và giải thích.
 Ký hiệu $\gg$ và $\ll$ là phép dịch phải và dịch trái số học, $\lfloor\cdot\rceil$ là làm tròn về số nguyên gần nhất, $\mathrm{clamp}(x,a,b)$ là kẹp $x$ vào đoạn $[a,b]$.
 
-{\small\setlength{\tabcolsep}{4pt}
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.9}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}p{0.11\textwidth}@{}}
 \caption{Các công thức dùng trong dự án.}\label{tab:congthuc}\\
 \toprule
@@ -58,12 +58,10 @@ $\mathrm{out\_pos}=\mathrm{row\_base}/2+j$ & Vị trí đầu ra khi layer có g
 $N_{\text{ô}}=\lceil T/R_{\text{eff}}\rceil\cdot\lceil C_{out}/C\rceil$, $R_{\text{eff}}=R\,\&\,{\sim}1$ (có pool) hoặc $R$ & Số ô tính toán của một layer & \eqref{eq:soo} \\[4pt]
 
 \multicolumn{3}{@{}l}{\textbf{F.5 Thời gian và hiệu năng}} \\
-$\tau=K\cdot\max(R_u,C_u)+(K+R_u+C_u)+\delta$ & Số chu kỳ một ô khi nạp xong mới tính & \eqref{eq:otile} \\
-$\delta=20+R+2C_u+N_{\text{out}}$ ($=27+2C_u+N_{\text{out}}$ khi $R=7$) & Chu kỳ cố định của một ô layer tích chập, $N_{\text{out}}$ là số byte ghi ra & Mục~\ref{sec:stage} \\
-$\delta_{\text{FC}}=55$ & Hằng số khớp từ số đo cho FC1 và FC2 & Mục~\ref{sec:bandwidth} \\
+$\tau=K\cdot\max(R_u,C_u)+(K+R_u+C_u)+\tau_{\mathrm{oh}}$ & Số chu kỳ một ô khi nạp xong mới tính & \eqref{eq:otile} \\
+$\tau_{\mathrm{oh}}=20+R+2C_u+N_{\text{out}}$ ($=27+2C_u+N_{\text{out}}$ khi $R=7$) & Chu kỳ cố định của một ô layer tích chập, $N_{\text{out}}$ là số byte ghi ra & Mục~\ref{sec:stage} \\
+$\tau_{\mathrm{oh}}^{\text{FC}}=55$ & Hằng số khớp từ số đo cho FC1 và FC2 & Mục~\ref{sec:bandwidth} \\
 $\tau\approx3\cdot\max(R_u,C_u)\cdot K+(K+R_u+C_u)$ & Thời gian một ô với loader cũ ($3$ chu kỳ mỗi byte) & \eqref{eq:otile-cu} \\
-$\tau=\lceil K/W\rceil\cdot\max(R_u,C_u)+(K+R_u+C_u)+\delta$ & Dự báo khi đọc rộng $W$ byte mỗi chu kỳ & Mục~\ref{sec:bandwidth} \\
-$\tau=\max\big(\lceil K/W\rceil\max(R_u,C_u),\,K+R_u+C_u\big)+\delta$ & Dự báo khi nạp chồng lên tính & Mục~\ref{sec:bandwidth} \\
 $T_{\text{tính}}\approx K+R+C$ & Thời gian tính lý tưởng của một ô trên mảng systolic & \eqref{eq:tile-ideal} \\
 $\eta=\frac{\text{MAC}}{\text{chu kỳ}\times R\times C}$ & Hiệu suất sử dụng PE & \eqref{eq:eta} \\
 $\eta\approx\mathrm{occ}/(M+1)$, $M=\max(R,C)$ & Giới hạn hiệu suất khi nạp tuần tự rồi mới tính & \eqref{eq:eta-approx} \\

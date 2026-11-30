@@ -1,20 +1,20 @@
 % Muc 8.3  --  phu trach: xem report/PHANCONG.md
-% nguon: tab:duBao (Muc 6.8), Muc 7.6 (sec:somang), Muc 7.4 (sec:taiguyen)
+% nguon: Muc 6.8 (huong cai tien), Muc 7.6 (sec:somang), Muc 7.4 (sec:taiguyen)
 \section{Hướng phát triển}\label{sec:huongphattrien}
-Các hướng dưới đây xếp theo mức chắc chắn của lợi ích.
-Số chu kỳ nêu ở đây là \emph{dự báo} từ mô hình đã kiểm ở Mục~\ref{sec:somang}, chưa có RTL hay số đo.
+Các hướng phát triển chính của đề tài gồm:
 \begin{enumerate}
   \item \textbf{Tăng băng thông nạp dữ liệu.}
-  Đọc $W$ byte mỗi chu kỳ (dữ liệu đã lưu theo kênh cuối nên $K$ byte của một làn nằm liền nhau), sau đó cho nạp ô kế tiếp chồng với lúc tính ô hiện tại.
-  Theo mô hình, mảng $7\times7$ với đọc rộng $\times8$ và nạp chồng tính chỉ cần $81\,538$ chu kỳ mỗi nhịp ($1{,}63$~ms) thay cho $367\,091$ (Bảng~\ref{tab:duBao}).
-  Bản $3\times3$ còn trống khoảng $31\,000$ LE nên là nơi thích hợp để thử trước: với đọc rộng $\times4$ và nạp chồng tính, mô hình cho $372\,158$ chu kỳ, gần bằng bản $7\times7$ hiện tại.
-  \item \textbf{Giảm độ trễ đường truyền.}
-  Gộp cấu hình và lệnh chạy của cả sáu layer thành ít gói hơn để bớt số lần gửi rồi chờ, hoặc thay UART bằng giao tiếp nhanh hơn, vì đây là phần chiếm phần lớn thời gian mỗi nhịp hiện nay.
-  \item \textbf{Giải phóng phần tử logic.}
-  Phép nhân trong PE đang dựng bằng LE trong khi mới dùng $8$ trên $288$ khối nhân nhúng.
-  Chuyển sang khối nhân nhúng có thể giảm LE và cho phép mảng lớn hơn hoặc thêm bộ nạp rộng.
+  Đọc nhiều byte mỗi chu kỳ và nạp ô kế tiếp chồng với lúc tính ô hiện tại (Mục~\ref{sec:bandwidth}).
+  Bản $3\times3$ còn trống khoảng $31\,000$ LE nên là nơi thích hợp để thử trước.
+  \item \textbf{Tích hợp với CPU, tiến tới một AI SoC thời gian thực.}
+  Thay đường UART bằng bus AXI\footnote{AXI (Advanced eXtensible Interface): chuẩn bus thuộc họ AMBA, dùng để nối CPU, bộ nhớ và các khối ngoại vi trên cùng một chip.} để bộ tăng tốc trở thành một khối ngoại vi của CPU, có thể là lõi vi xử lý cứng trên các dòng FPGA SoC hoặc lõi vi xử lý mềm.
+  Thêm bộ DMA\footnote{DMA (Direct Memory Access): khối tự chuyển một vùng dữ liệu giữa bộ nhớ và thiết bị theo yêu cầu của CPU, trong lúc CPU làm việc khác.} để chuyển dữ liệu vào và kết quả ra giữa bộ nhớ chính và bộ nhớ trên chip mà CPU không phải chép từng byte, qua đó bỏ được độ trễ khứ hồi của các gói nhỏ hiện chiếm phần lớn thời gian mỗi nhịp.
+  Bước tiếp theo là một AI SoC hoàn chỉnh: ADC lấy mẫu ECG trực tiếp, CPU chạy tiền xử lý và điều phối, bộ tăng tốc phân loại từng nhịp ngay khi nhịp kết thúc, toàn bộ chạy theo thời gian thực mà không cần máy tính.
+  Chip MAX~10 đang dùng có sẵn hai khối ADC chưa dùng tới, nên có thể thử bước này ngay trên kit hiện tại.
   \item \textbf{Đưa tiền xử lý xuống phần cứng.}
-  Lọc, phát hiện đỉnh R và chuẩn hoá đều đã ở dạng số nguyên và có golden để so, nên có thể chuyển sang RTL hoặc một lõi vi xử lý mềm trên cùng FPGA để hệ thống chạy độc lập với máy tính.
-  \item \textbf{Cải thiện mô hình cho nhịp S và F,} đánh giá thêm trên cơ sở dữ liệu khác và nhiều kênh tín hiệu.
-  \item \textbf{Đo công suất thực} bằng thiết bị đo dòng trên nguồn của board, hoặc ít nhất ước lượng lại trong Quartus với hoạt động chuyển mạch lấy từ mô phỏng thay cho tỉ lệ mặc định.
+  Lọc, phát hiện đỉnh R và chuẩn hoá đều đã ở dạng số nguyên và có golden để so, nên có thể chuyển sang RTL hoặc chạy trên CPU của SoC ở hướng trên.
+  \item \textbf{Cải thiện mô hình cho nhịp S và F,} hai lớp hiện còn yếu nhất trên DS2 (Mục~\ref{sec:dochinhxac}).
+  \item \textbf{Đo và đánh giá đầy đủ hơn cả mô hình lẫn phần cứng.}
+  Với mô hình, cần đánh giá thêm trên các cơ sở dữ liệu khác và tín hiệu nhiều kênh để biết khả năng tổng quát hoá ngoài MIT-BIH.
+  Với phần cứng, cần đo công suất thực bằng thiết bị đo dòng trên nguồn của board, phân rã độ trễ từ đỉnh R đến nhãn thành từng thành phần, và chạy lại toàn bộ bộ golden cho mọi kích thước mảng đã tổng hợp.
 \end{enumerate}

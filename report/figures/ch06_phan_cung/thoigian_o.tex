@@ -1,0 +1,50 @@
+% Hinh fig:thoigiano (Muc 6.3): cac thanh phan thoi gian cua mot o conv0 6x7 (K = 7, N_out = 21), tong 131 chu ky.
+% So lieu: tau = K*max(Ru,Cu) + (K+Ru+Cu) + tau_oh, tau_oh = 27 + 2Cu + N_out (R = 7), khop tb_tile_timing.
+\begin{tikzpicture}[x=1.05mm, y=1mm, font=\scriptsize,
+  oh/.style={draw, thick, pattern=north east lines, pattern color=gray!70}]
+  % phan nap va tinh
+  \draw[thick, fill=gray!25] (0,0) rectangle (49,8);
+  \node[align=center] at (24.5,4) {nạp $K\cdot\max(R_u,C_u)=49$};
+  \draw[thick, fill=white] (68,0) rectangle (88,8);
+  \node[align=center] at (78,4) {tính $20$};
+  % phan phu troi
+  \foreach \a/\b in {49/55, 55/56, 56/68, 88/91, 91/99, 99/107, 107/129, 129/131}{
+    \draw[oh] (\a,0) rectangle (\b,8);
+  }
+  % nhan cac phan phu troi
+  \foreach \x/\h/\t in {52/5/{trễ nạp $6$}, 55.5/11/{khởi động $1$}, 62/17/{nạp bias $C_u{+}5=12$}, 89.5/5/{tính thêm $3$},
+                        95/11/{xả $C_u{+}1=8$}, 103/17/{hậu xử lý $R{+}1=8$}, 118/5/{ghi $N_{\text{out}}{+}1=22$}, 130/11/{bắt tay $2$}}{
+    \draw[gray] (\x,0) -- (\x,-\h);
+    \node[anchor=north, inner sep=1pt] at (\x,-\h) {\t};
+  }
+  % truc chu ky
+  \draw[->] (0,12) -- (138,12) node[right] {chu kỳ};
+  \foreach \x in {0,20,...,120}{ \draw (\x,11) -- (\x,13); \node[above] at (\x,13) {$\x$}; }
+  \draw (131,11) -- (131,13);
+  \node[above] at (133,13) {$131$};
+  % ngoac
+  \draw[decorate, decoration={brace, amplitude=3pt}] (0,22) -- (49,22) node[midway, above=3pt] {nạp};
+  \draw[decorate, decoration={brace, amplitude=3pt}] (68,22) -- (88,22) node[midway, above=3pt] {tính $K+R_u+C_u$};
+  \draw[decorate, decoration={brace, amplitude=3pt}] (89,22) -- (131,22) node[midway, above=3pt] {phần phụ trội sau khi tính};
+  \node[anchor=west, font=\scriptsize\bfseries] at (-2,32) {(a) Một ô $6\times7$ (ô đầu tiên của conv0)};
+  % ============ (b) ba o dau cua conv0 noi tiep nhau: o 1, o 2 (6x7, 131 chu ky), o 3 (6x2, 94 chu ky)
+  \node[anchor=west, font=\scriptsize\bfseries] at (-2,-30) {(b) Ba ô đầu của conv0 nối tiếp nhau};
+  \begin{scope}[shift={(0,-58)}, xscale=0.38]
+    % o 1: nap 0..55, phu troi 55..68, tinh 68..91, phu troi 91..131
+    % o 2: dich 131 chu ky; o 3: bat dau 262, nap 48, phu troi 8, tinh 18, phu troi 20 (tong 94)
+    \foreach \o/\L/\P/\C/\T in {0/55/68/91/131, 131/186/199/222/262, 262/310/318/336/356}{
+      \draw[thick, fill=gray!25] (\o,0) rectangle (\L,8);
+      \draw[oh] (\L,0) rectangle (\P,8);
+      \draw[thick, fill=white] (\P,0) rectangle (\C,8);
+      \draw[oh] (\C,0) rectangle (\T,8);
+      \draw[very thick] (\T,-3) -- (\T,11);
+    }
+    \node at (27,4) {nạp}; \node at (158,4) {nạp}; \node at (286,4) {nạp};
+    \node at (79.5,4) {tính}; \node at (210.5,4) {tính}; \node at (327,4) {tính};
+    \node[above, align=center] at (65.5,11) {ô 1: kênh 0--6\\$131$ chu kỳ};
+    \node[above, align=center] at (196.5,11) {ô 2: kênh 7--13\\$131$ chu kỳ};
+    \node[above, align=center] at (309,11) {ô 3: kênh 14--15\\$94$ chu kỳ};
+    \foreach \x in {0,131,262,356}{ \node[below] at (\x,-3) {$\x$}; }
+    \node[anchor=north west, align=left, text width=11.5cm] at (0,-10) {Ô kế tiếp chỉ bắt đầu nạp sau khi bộ ghi của ô trước báo commit (hai chu kỳ bắt tay cuối ô), nên các ô nối tiếp nhau, không chồng lên nhau. Ô 2 dùng lại đúng sáu cửa sổ ifmap của ô 1 nhưng loader vẫn nạp lại từ đầu, chỉ địa chỉ trọng số tăng $C\cdot K$ để lấy bảy bộ lọc kế tiếp. Ô 3 chỉ còn hai kênh nên nạp ngắn hơn ($K\cdot\max(6,2)=42$ chu kỳ). Sau ô 3, bộ điều khiển sang nhóm vị trí kế tiếp và bắt đầu lại từ kênh 0.};
+  \end{scope}
+\end{tikzpicture}

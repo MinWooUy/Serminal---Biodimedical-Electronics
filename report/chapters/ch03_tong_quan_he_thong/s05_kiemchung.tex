@@ -1,7 +1,7 @@
 % Muc 3.5  --  phu trach: xem report/PHANCONG.md
 \section{Chiến lược kiểm chứng}\label{sec:kiemchung}
 
-Để bảo đảm độ tin cậy ở từng bước chuyển đổi từ thuật toán sang phần cứng thực tế, hệ thống áp dụng chuỗi kiểm chứng nối tiếp: mô hình PyTorch số thực $\rightarrow$ mô hình số nguyên Python int8 (golden) $\rightarrow$ mô phỏng RTL $\rightarrow$ thực thi trên board FPGA qua UART.
+Để bảo đảm độ tin cậy ở từng bước chuyển đổi từ thuật toán sang phần cứng thực tế, hệ thống áp dụng chuỗi kiểm chứng nối tiếp: mô hình PyTorch\footnote{PyTorch: thư viện học sâu mã nguồn mở viết cho Python.} số thực $\rightarrow$ mô hình số nguyên Python int8 (golden) $\rightarrow$ mô phỏng RTL $\rightarrow$ thực thi trên board FPGA qua UART.
 
 Quy trình kiểm chứng được tổ chức qua các cổng kiểm soát (gate) rõ ràng trước khi đánh giá tổng thể:
 \begin{itemize}

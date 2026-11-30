@@ -1,40 +1,38 @@
-% ---------- BIA CHINH ----------
+% ---------- KHUNG BIA (TikZ, mau xanh navy cua logo truong) ----------
+\definecolor{xanhbia}{HTML}{1B2C6B}
+\newcommand{\khungbia}{%
+\begin{tikzpicture}[remember picture, overlay, color=xanhbia]
+  % khung doi: vien ngoai dam, vien trong manh
+  \draw[line width=3pt] ([shift={(1.1cm,-1.1cm)}]current page.north west) rectangle ([shift={(-1.1cm,1.1cm)}]current page.south east);
+  \draw[line width=0.8pt] ([shift={(1.45cm,-1.45cm)}]current page.north west) rectangle ([shift={(-1.45cm,1.45cm)}]current page.south east);
+\end{tikzpicture}}
+
+% ---------- BIA (mot trang, gop noi dung bia chinh va bia phu) ----------
 \begin{titlepage}
+\khungbia
 \centering\singlespacing
+\vspace*{0.2cm}
 {\large\textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[2pt]
 {\large\textbf{\truong}}\\[2pt]
-{\large\textbf{\khoa}}\\[1.2cm]
+{\large\textbf{\khoa}}\\[0.6cm]
 
-{\large\textbf{\dssinhvien}}\\[2.2cm]
-
-{\Large\textbf{\tendetai}}\\[0.8cm]
-{\normalsize\itshape\tendetaienglish}\\[2.2cm]
+\includegraphics[width=3.8cm]{logo_hcmus.png}\\[0.7cm]
 
 {\Large\textbf{\loaibaocao}}\\[4pt]
 {\large Môn học: \monhoc}\\[4pt]
-{\large\textbf{\chuongtrinh}}
+{\large\textbf{\chuongtrinh}}\\[0.9cm]
+
+{\Large\textbf{\tendetai}}\\[0.45cm]
+{\normalsize\itshape\tendetaienglish}\\[1.0cm]
+
+\begin{minipage}{0.66\textwidth}\raggedright\large
+  \textbf{Sinh viên thực hiện:}\\[3pt]
+  \dssinhvien\\[6pt]
+  \textbf{Lớp:} \lop\\[10pt]
+  \textbf{Giảng viên hướng dẫn:} \dsgvhd
+\end{minipage}
 
 \vfill
 {\large\thanhpho, \thangnam}
-\end{titlepage}
-
-% ---------- BIA PHU (co ten giang vien huong dan) ----------
-\begin{titlepage}
-\centering\singlespacing
-{\large\textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[2pt]
-{\large\textbf{\truong}}\\[2pt]
-{\large\textbf{\khoa}}\\[1.2cm]
-
-{\large\textbf{\dssinhvien}}\\[2.2cm]
-
-{\Large\textbf{\tendetai}}\\[2.2cm]
-
-{\Large\textbf{\loaibaocao}}\\[4pt]
-{\large\textbf{\chuongtrinh}}\\[1.5cm]
-
-{\large\textbf{GIẢNG VIÊN HƯỚNG DẪN}}\\[4pt]
-{\large\dsgvhd}
-
-\vfill
-{\large\thanhpho, \thangnam}
+\vspace*{0.3cm}
 \end{titlepage}
